@@ -62,7 +62,7 @@ namespace LLL
         [DefaultValue(5)]
         public int BossExecutePercentage;
 
-        // ==================== 战利品倍率 ====================
+        // ==================== 战利品相关 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.LootSettings")]
 
         /// <summary>
@@ -108,6 +108,29 @@ namespace LLL
         /// <summary>饰品的额外战利品修饰语模式。</summary>
         [DefaultValue(ExtraLootPrefixMode.AllRandom)]
         public ExtraLootPrefixMode ExtraLootAccessoryPrefix;
+
+        // ─────────────────────────────────────────────────────────────
+        // 全部战利品掉落
+        // 和上面的「倍数」是两套独立机制：倍数负责“多掉几份”，这里负责“把掉落表清空”。
+        // 两者可以同时开，但会叠加（掉的件数 × 倍数），所以界面上加了红色提醒。
+        // ─────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// 全部战利品掉落总开关。默认禁用，改动需要重载模组。
+        /// 开启后，每次击杀敌怪都会把它掉落表里的每一件物品都掉出来（概率改为 100%），
+        /// 数量区间、触发条件（专家/肉后/世界邪恶等）保持原样。
+        /// 与「倍数」同时开启会叠加，建议只开一个。
+        /// </summary>
+        [ReloadRequired]
+        [DefaultValue(false)]
+        public bool EnableAllLootDrops;
+
+        /// <summary>
+        /// 是否连 Boss 也全部掉落。默认禁用（只影响普通敌怪）。改动需要重载模组。
+        /// </summary>
+        [ReloadRequired]
+        [DefaultValue(false)]
+        public bool AllLootIncludeBoss;
 
         // ==================== 无敌帧设置 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.ImmunityFrames")]

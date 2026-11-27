@@ -712,6 +712,72 @@ namespace LLL.Systems
                 .AddTile(TileID.DemonAltar)
                 .DisableDecraft()
                 .Register();
+
+            // ─── 海螺 / 磁石 / 钥匙 ──────────────────────────────────
+            // 魔法海螺：传送到海洋
+            Recipe.Create(ItemID.MagicConch)
+                .AddIngredient(ItemID.Seashell, 5)
+                .AddIngredient(ItemID.Coral, 5)
+                .AddIngredient(ItemID.SandBlock, 25)
+                .AddTile(TileID.WorkBenches)
+                .DisableDecraft()
+                .Register();
+
+            // 恶魔海螺：传送到地狱
+            Recipe.Create(ItemID.DemonConch)
+                .AddIngredient(ItemID.Hellstone, 10)
+                .AddIngredient(ItemID.Obsidian, 15)
+                .AddIngredient(ItemID.AshBlock, 25)
+                .AddTile(TileID.Hellforge)
+                .DisableDecraft()
+                .Register();
+
+            // 宝藏磁石：扩大拾取范围
+            Recipe.Create(ItemID.TreasureMagnet)
+                .AddIngredient(ItemID.HellstoneBar, 4)
+                .AddIngredient(ItemID.Obsidian, 15)
+                .AddIngredient(ItemID.FallenStar, 3)
+                .AddTile(TileID.Anvils)
+                .DisableDecraft()
+                .Register();
+
+            // 熔岩护身符 → 黑曜石玫瑰（1:1 转换）
+            Recipe.Create(ItemID.ObsidianRose)
+                .AddIngredient(ItemID.LavaCharm, 1)
+                .AddTile(TileID.WorkBenches)
+                .DisableDecraft()
+                .Register();
+
+            // 黑曜石玫瑰 → 岩浆石（1:1 转换）
+            Recipe.Create(ItemID.MagmaStone)
+                .AddIngredient(ItemID.ObsidianRose, 1)
+                .AddTile(TileID.WorkBenches)
+                .DisableDecraft()
+                .Register();
+
+            // 金钥匙（金锭组：金锭或铂金锭）
+            Recipe.Create(ItemID.GoldenKey)
+                .AddIngredient(ItemID.Bone, 15)
+                .AddRecipeGroup("GoldBar", 2)
+                .AddTile(TileID.Anvils)
+                .DisableDecraft()
+                .Register();
+
+            // 暗影钥匙（腐化世界：魔矿锭）
+            Recipe.Create(ItemID.ShadowKey)
+                .AddIngredient(ItemID.Bone, 15)
+                .AddIngredient(ItemID.DemoniteBar, 3)
+                .AddTile(TileID.Anvils)
+                .DisableDecraft()
+                .Register();
+
+            // 暗影钥匙（猩红世界：猩红矿锭）
+            Recipe.Create(ItemID.ShadowKey)
+                .AddIngredient(ItemID.Bone, 15)
+                .AddIngredient(ItemID.CrimtaneBar, 3)
+                .AddTile(TileID.Anvils)
+                .DisableDecraft()
+                .Register();
         }
 
         // ═══════════════════════════════════════════════════════════════

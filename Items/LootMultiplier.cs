@@ -1,3 +1,4 @@
+using System;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -43,24 +44,21 @@ namespace LLL.Items
             // 只处理 NPC 掉落来源
             if (source is not EntitySource_Loot lootSource || lootSource.Entity is not NPC npc) return;
 
-            var config = ModContent.GetInstance<LLLServerConfig>();
+            LLLServerConfig config = ModContent.GetInstance<LLLServerConfig>();
+
             int lootFactor = config.LootMultiplier;
 
             // 倍率 <=1 或物品是硬币（钱币）则跳过
             if (lootFactor <= 1) return;
             if (item.IsACoin) return;
 
-            // ==========================================
-            // 不可堆叠物品（如武器、配饰）：逐个生成额外副本
-            // 可堆叠物品（如药水、材料）：直接增加 stack 数量
-            // ==========================================
-            if (item.maxStack <= 1)
+            try
             {
-                try
-                {
-                    isSpawningDouble = true; // 设置标志防止递归
+                isSpawningDouble = true;
 
-                    // 生成 (lootFactor - 1) 个额外副本
+                if (item.maxStack <= 1)
+                {
+                    // 不可堆叠物品（武器、饰品）：逐份生成额外副本
                     for (int i = 0; i < lootFactor - 1; i++)
                     {
                         int extraIndex = Item.NewItem(source, npc.getRect(), item.type, item.stack);
@@ -71,15 +69,40 @@ namespace LLL.Items
                             ApplyPrefixToExtraLoot(Main.item[extraIndex], i);
                     }
                 }
-                finally
+                else
                 {
-                    isSpawningDouble = false; // 确保标志重置
+                    // 可堆叠物品：总量放大后，按 maxStack 拆成若干份
+                    SplitStack(item, lootFactor, source, npc);
                 }
             }
-            else
+            finally
             {
-                // 可堆叠物品：直接乘以倍率
-                item.stack *= lootFactor;
+                isSpawningDouble = false; // 确保标志重置
+            }
+        }
+
+        /// <summary>
+        /// 可堆叠物品的倍率处理：总量 = 原数量 × 倍率。
+        /// 第一份写回原物品本身，超出 maxStack 的部分再按 maxStack 拆成若干份生成。
+        ///
+        /// 【为什么要拆】
+        /// 原版 <c>Item.NewItem</c> 不会把 stack 限制在 maxStack 以内（内部实现只做一次赋值），
+        /// 直接 <c>item.stack *= factor</c> 会让地上出现一坨远超上限的堆叠，
+        /// 拾取时还得反复抓。拆成合法堆叠更干净，也和原版掉大量金币的做法一致。
+        /// </summary>
+        private static void SplitStack(Item item, int factor, IEntitySource source, NPC npc)
+        {
+            long total = (long)item.stack * factor;
+            int firstStack = (int)Math.Min(total, item.maxStack);
+
+            item.stack = firstStack;
+            long remaining = total - firstStack;
+
+            while (remaining > 0)
+            {
+                int chunk = (int)Math.Min(remaining, item.maxStack);
+                Item.NewItem(source, npc.getRect(), item.type, chunk);
+                remaining -= chunk;
             }
         }
 

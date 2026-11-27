@@ -4,7 +4,7 @@ Items: {
 		Tooltip:
 			'''
 			右键打开
-			包含一些石头，生命水晶，魔力水晶，各种药水
+			包含一只随机风筝、1~100 个随机水果，以及各种药水
 			角色第一次进入任何世界可以获得❶次
 			'''
 	}
@@ -67,22 +67,22 @@ Configs: {
 
 		BonusArmorPen: {
 			Label: 额外护甲穿透
-			Tooltip: 增加的全局护甲穿透值。默认值为 35。
+			Tooltip: 增加的全局护甲穿透值。默认值为 30。
 		}
 
 		BonusMaxMinions: {
 			Label: 额外最大召唤物数量
-			Tooltip: 增加的最大召唤物栏位。默认值为 66。
+			Tooltip: 增加的最大召唤物栏位。默认值为 50。
 		}
 
 		BonusMaxTurrets: {
 			Label: 额外最大哨兵数量
-			Tooltip: 增加的最大哨兵栏位。默认值为 66。
+			Tooltip: 增加的最大哨兵栏位。默认值为 50。
 		}
 
 		MeleeDamageMultiplier: {
 			Label: 伤害倍率
-			Tooltip: 最终伤害倍率。默认值为 5倍
+			Tooltip: 最终伤害倍率。默认值为 10倍
 		}
 
 		EnableNoKnockback: {
@@ -178,7 +178,7 @@ Configs: {
 
 	LLLServerConfig: {
 		Headers: {
-			LootSettings: 战利品倍率
+			LootSettings: 战利品相关
 			Crafting: 合成系统设置
 			Combat: 战斗机制
 			ImmunityFrames: 无敌帧设置
@@ -243,8 +243,9 @@ Configs: {
 				'''
 				设置NPC战利品的掉落倍数。
 				例如：设置为2，战利品翻倍。
+				[c/FF0000:⚠ 建议与「全部战利品掉落」二选一：同时开启时两者会叠加，掉落数量会爆炸。]
 				'''
-			Label: 倍数
+			Label: ▲倍数
 		}
 
 		DisablePlayerImmunity: {
@@ -378,12 +379,12 @@ Configs: {
 		}
 
 		PrefixExtraLoot: {
-			Label: 额外战利品附加修饰语
+			Label: ▲额外战利品附加修饰语
 			Tooltip: 开启后，多倍掉落的战利品会带修饰语（前缀）
 		}
 
 		ExtraLootMeleePrefix: {
-			Label: 近战（含镐/斧/锤）修饰语
+			Label: ▲近战（含镐/斧/锤）修饰语
 			Tooltip:
 				'''
 				全部随机：每份额外战利品随机取一个修饰语（可能负面，25% 概率不带修饰语）。
@@ -393,7 +394,7 @@ Configs: {
 		}
 
 		ExtraLootRangedPrefix: {
-			Label: 远程修饰语
+			Label: ▲远程修饰语
 			Tooltip:
 				'''
 				全部随机：每份额外战利品随机取一个修饰语（可能负面，25% 概率不带修饰语）。
@@ -403,7 +404,7 @@ Configs: {
 		}
 
 		ExtraLootMagicPrefix: {
-			Label: 魔法修饰语
+			Label: ▲魔法修饰语
 			Tooltip:
 				'''
 				全部随机：每份额外战利品随机取一个修饰语（可能负面，25% 概率不带修饰语）。
@@ -413,7 +414,7 @@ Configs: {
 		}
 
 		ExtraLootSummonPrefix: {
-			Label: 召唤（含鞭）修饰语
+			Label: ▲召唤（含鞭）修饰语
 			Tooltip:
 				'''
 				全部随机：每份额外战利品随机取一个修饰语（可能负面，25% 概率不带修饰语）。
@@ -423,7 +424,7 @@ Configs: {
 		}
 
 		ExtraLootAccessoryPrefix: {
-			Label: 饰品修饰语
+			Label: ▲饰品修饰语
 			Tooltip:
 				'''
 				全部随机：每份额外战利品随机取一个修饰语（可能负面，25% 概率不带修饰语）。
@@ -463,7 +464,7 @@ Configs: {
 
 		QuestFishAnyWater: {
 			Label: 任意水域都能钓到今天任务鱼
-			Tooltip: 不再要求待在对应生物群系/深度：任何水域都可能钓到哥布林今天要的那条鱼。
+			Tooltip: 不再要求待在对应生物群系/深度：任何水域都可能钓到渔夫今天要的那条鱼。
 		}
 
 		QuestFishAnyDay: {
@@ -478,6 +479,22 @@ Configs: {
 		QuestFishIgnoreHardmode: {
 			Label: 无视困难模式限定
 			Tooltip: 开启后，肉前也能钓到鱼龙、独角兽鱼、诅咒鱼这类肉后专属任务鱼。默认禁用。
+		}
+
+		EnableAllLootDrops: {
+			Label: ◉启用全部战利品掉落
+			Tooltip:
+				'''
+				开启后，每次击杀敌怪都会把它掉落表里的每一件物品都掉出来（概率全部改成 100%）。
+				数量区间和触发条件（专家模式、肉后、世界邪恶等）保持原版不变。
+				[c/FF0000:⚠ 建议与「倍数」二选一：同时开启时两者会叠加，掉落数量会爆炸。]
+				需要重载模组才能生效。默认禁用。
+				'''
+		}
+
+		AllLootIncludeBoss: {
+			Label: ◉包含 Boss
+			Tooltip: 开启后 Boss 也会全部掉落；关闭则只影响普通敌怪。需要重载模组。默认禁用。
 		}
 	}
 

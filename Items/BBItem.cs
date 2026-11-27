@@ -5,11 +5,42 @@ using Terraria.ModLoader;
 namespace LLL.Items
 {
     /// <summary>
-    /// 初始物品袋（BBItem）—— 右键打开可获得大量基础资源。
+    /// 初始物品袋（BBItem）—— 右键打开可获得一大批消耗品。
     /// 角色第一次进入任何世界时可以获得一次，用于快速起步。
+    ///
+    /// 【内容】
+    ///   · 约 30 种原版药水，每种 10~30 瓶
+    ///   · 随机水果 1~100 个（取自原版「水果」配方组，共 19 种）
+    ///   · 随机风筝 1 只（纯玩具）
     /// </summary>
     public class BBItem : ModItem
     {
+        /// <summary>
+        /// 可随机到的风筝：原版全部 24 种玩具风筝。
+        /// （<c>WireKite</c> 是"精密线控仪"，不是玩具风筝，故意排除。）
+        /// </summary>
+        private static readonly int[] Kites =
+        {
+            ItemID.KiteBlue, ItemID.KiteBlueAndYellow, ItemID.KiteRed, ItemID.KiteRedAndYellow, ItemID.KiteYellow,
+            ItemID.KiteWyvern, ItemID.KiteBoneSerpent, ItemID.KiteWorldFeeder, ItemID.KiteBunny, ItemID.KitePigron,
+            ItemID.KiteManEater, ItemID.KiteJellyfishBlue, ItemID.KiteJellyfishPink, ItemID.KiteShark,
+            ItemID.KiteSandShark, ItemID.KiteBunnyCorrupt, ItemID.KiteBunnyCrimson, ItemID.KiteGoldfish,
+            ItemID.KiteAngryTrapper, ItemID.KiteKoi, ItemID.KiteCrawltipede, ItemID.KiteSpectrum,
+            ItemID.KiteWanderingEye, ItemID.KiteUnicorn,
+        };
+
+        /// <summary>
+        /// 「水果」配方组的兜底表：万一组还没建好（理论上不会），就用这份写死的 19 种。
+        /// 内容与原版 <c>RecipeGroupID.Fruit</c> 一致。
+        /// </summary>
+        private static readonly int[] FallbackFruits =
+        {
+            ItemID.Apple, ItemID.Apricot, ItemID.Banana, ItemID.BlackCurrant, ItemID.BloodOrange,
+            ItemID.Cherry, ItemID.Coconut, ItemID.Dragonfruit, ItemID.Elderberry, ItemID.Grapefruit,
+            ItemID.Lemon, ItemID.Mango, ItemID.Peach, ItemID.Pineapple, ItemID.Plum,
+            ItemID.Rambutan, ItemID.Starfruit, ItemID.SpicyPepper, ItemID.Pomegranate,
+        };
+
         /// <summary>
         /// 设置物品的基础属性。
         /// </summary>
@@ -30,23 +61,20 @@ namespace LLL.Items
         public override bool CanRightClick() => true;
 
         /// <summary>
-        /// 右键点击时的具体逻辑：生成随机数量的石头、水晶和各种药水。
+        /// 右键点击时的具体逻辑：随机水果、随机风筝，外加每种 10~30 瓶原版药水。
         /// </summary>
         public override void RightClick(Player player)
         {
             // 药水数量：10~30瓶
             int potionCount = Main.rand.Next(10, 31);
-            // 生命水晶/魔力水晶数量：1~100个
-            int crystalCount = Main.rand.Next(1, 101);
-            // 石头数量：10~100个
-            int stoneCount = Main.rand.Next(10, 101);
 
-            // 基础材料
-            player.QuickSpawnItem(player.GetSource_OpenItem(Type), ItemID.StoneBlock, stoneCount);
+            // ─── 随机水果：原版「水果」配方组（19 种），数量 30~100 ───
+            int fruit = PickRandomFruit();
+            if (fruit > 0)
+                player.QuickSpawnItem(player.GetSource_OpenItem(Type), fruit, Main.rand.Next(30, 101));
 
-            // 生命与魔力水晶
-            player.QuickSpawnItem(player.GetSource_OpenItem(Type), ItemID.LifeCrystal, crystalCount);
-            player.QuickSpawnItem(player.GetSource_OpenItem(Type), ItemID.ManaCrystal, crystalCount);
+            // ─── 随机风筝：纯玩具，1 只 ───
+            player.QuickSpawnItem(player.GetSource_OpenItem(Type), Kites[Main.rand.Next(Kites.Length)], 1);
 
             // ---- 各种药水（每种随机数量 10~30 瓶） ----
             // 防御/生存类
@@ -87,6 +115,28 @@ namespace LLL.Items
             player.QuickSpawnItem(player.GetSource_OpenItem(Type), ItemID.SonarPotion, potionCount);       // 声呐
             player.QuickSpawnItem(player.GetSource_OpenItem(Type), ItemID.CratePotion, potionCount);       // 宝箱
             player.QuickSpawnItem(player.GetSource_OpenItem(Type), ItemID.LuckPotionGreater, potionCount); // 幸运（高级）
+        }
+
+        /// <summary>
+        /// 从原版「水果」配方组里随机抽一种水果，返回物品 ID。
+        ///
+        /// 【为什么用配方组而不是写死列表】
+        /// 原版在 Recipe.SetupRecipeGroups() 里注册了一个叫 "Fruit" 的组（水果沙拉的"任意水果"就是它），
+        /// tModLoader 又把它暴露成 RecipeGroupID.Fruit，组里的物品直接可取（ValidItems）。
+        /// 这样以后版本增删水果，这里自动跟随，不用改代码。
+        /// </summary>
+        private static int PickRandomFruit()
+        {
+            int[] pool = FallbackFruits;
+
+            if (RecipeGroup.recipeGroups.TryGetValue(RecipeGroupID.Fruit, out RecipeGroup group) &&
+                group.ValidItems.Count > 0)
+            {
+                pool = new int[group.ValidItems.Count];
+                group.ValidItems.CopyTo(pool);
+            }
+
+            return pool.Length == 0 ? 0 : pool[Main.rand.Next(pool.Length)];
         }
     }
 }

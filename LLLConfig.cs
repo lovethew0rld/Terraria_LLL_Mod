@@ -22,33 +22,33 @@ namespace LLL
         public int BonusCritChance;
 
         /// <summary>
-        /// 额外全局护甲穿透值。默认 35。
+        /// 额外全局护甲穿透值。默认 30。
         /// </summary>
         [Range(0, 200)]
-        [DefaultValue(35)]
+        [DefaultValue(30)]
         public int BonusArmorPen;
 
         /// <summary>
-        /// 额外最大召唤物（仆从）栏位。默认 66。
+        /// 额外最大召唤物（仆从）栏位。默认 50。
         /// </summary>
         [Range(0, 100)]
-        [DefaultValue(66)]
+        [DefaultValue(50)]
         public int BonusMaxMinions;
 
         /// <summary>
-        /// 额外最大哨兵（炮台）栏位。默认 66。
+        /// 额外最大哨兵（炮台）栏位。默认 50。
         /// </summary>
         [Range(0, 100)]
-        [DefaultValue(66)]
+        [DefaultValue(50)]
         public int BonusMaxTurrets;
 
         /// <summary>
-        /// 最终伤害倍率（近战伤害乘数）。默认 5 倍。
+        /// 最终伤害倍率（近战伤害乘数）。默认 10 倍。
         /// 根据翻译文本，此值为“伤害倍率”，但字段名为 MeleeDamageMultiplier，实际可能应用于所有伤害，请以游戏内表现或后续代码为准。
         /// </summary>
         [Range(1f, 100f)]
         [Increment(1f)]
-        [DefaultValue(5f)]
+        [DefaultValue(10f)]
         public float MeleeDamageMultiplier;
 
         // ==================== 防御属性 ====================
