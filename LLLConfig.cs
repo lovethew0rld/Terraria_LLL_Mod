@@ -51,20 +51,36 @@ namespace LLL
         [DefaultValue(10f)]
         public float MeleeDamageMultiplier;
 
+        // ==================== 特殊效果 ====================
+        [Header("$Mods.LLL.Configs.LLLConfig.Headers.SpecialEffects")]
+
+        /// <summary>
+        /// 是否启用「星轨导引」：每秒蓄能，消耗蓄能让远程/魔法射弹变向。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableHomingRedirect;
+
+        /// <summary>
+        /// 「星轨导引」的蓄能上限（发）。默认 3。
+        /// </summary>
+        [Range(1, 5)]
+        [DefaultValue(3)]
+        public int HomingMaxCharges;
+
+        /// <summary>
+        /// 是否启用「鞭痕印记」：召唤物/哨兵攻击被标记目标时附加随机减益。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableWhipDebuff;
+
+        /// <summary>
+        /// 「鞭痕印记」的随机减益库是否包含其它模组添加的减益。默认关闭（只收原版）。
+        /// </summary>
+        [DefaultValue(false)]
+        public bool WhipDebuffIncludeModded;
+
         // ==================== 防御属性 ====================
         [Header("$Mods.LLL.Configs.LLLConfig.Headers.Defense")]
-
-        /// <summary>
-        /// 是否免疫击退。默认启用。
-        /// </summary>
-        [DefaultValue(true)]
-        public bool EnableNoKnockback;
-
-        /// <summary>
-        /// 是否免疫掉落伤害。默认启用。
-        /// </summary>
-        [DefaultValue(true)]
-        public bool EnableNoFallDamage;
 
         /// <summary>
         /// 额外伤害减免百分比。默认 40%。
@@ -160,8 +176,8 @@ namespace LLL
         public float Phase3Coefficient;
 
         /// <summary>
-        /// 是否在开局时即解锁免疫掉落伤害、免疫击退、不消耗弹药这三个效果。
-        /// 关闭则需要击败任意一个 Boss 后才全部解锁。
+        /// 是否在开局时即解锁星轨导引、鞭痕印记、不消耗弹药这三个效果。
+        /// 关闭则每击败一个不同的 Boss 随机解锁一个，击败三个不同 Boss 后全部解锁。
         /// </summary>
         [DefaultValue(false)]
         public bool UnlockBooleanBonusesAtStart;

@@ -2,11 +2,11 @@
 
 > 一个自用向的泰拉瑞亚 tModLoader 模组：把「宇宙增幅器」做成常驻被动，并加入大量便利功能与世界机制开关。
 
-![version](https://img.shields.io/badge/version-3.9.12-blue)
+![version](https://img.shields.io/badge/version-3.10.5-blue)
 ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-8A2BE2)
 ![author](https://img.shields.io/badge/author-LLL-green)
 
-本仓库是模组的**完整源码**，可直接编译，也可用于学习参考。
+本仓库用于**备份模组源码**，并供其他开发者参考。
 
 ---
 
@@ -19,27 +19,6 @@
 - 大量**可开关**的游戏机制改动：战利品倍率、合成消耗、斩杀线、无敌帧、容器饰品生效、钓鱼、节日、商店解锁……
 
 所有数值都能在游戏内的模组配置里改，觉得不平衡可以自己调。
-
----
-
-## 安装
-
-### 方式一：玩家安装现成 `.tmod`
-
-1. 安装 [tModLoader](https://store.steampowered.com/app/1281930/tModLoader/)（1.4.4 分支）
-2. 把 `.tmod` 文件放进 `文档/My Games/Terraria/tModLoader/Mods/`
-3. 启动游戏，在「模组」页面启用
-
-### 方式二：从源码编译（开发者）
-
-```powershell
-cd "$env:USERPROFILE\Documents\My Games\Terraria\tModLoader\ModSources"
-git clone https://github.com/lovethew0rld/Terraria_LLL_Mod.git LLL
-```
-
-然后启动 tModLoader → **设置 → 模组 → 开发模组** → 勾选 `LLL` → 点击「构建并重载」（Build + Reload）。
-
-> 编译依赖 `ModSources/tModLoader.targets`，该文件由 tModLoader 自动生成。若缺失，启动一次游戏并进入「开发模组」页面即可生成。
 
 ---
 
@@ -61,13 +40,13 @@ git clone https://github.com/lovethew0rld/Terraria_LLL_Mod.git LLL
 | 挖掘速度 | +30% |
 | 攻击速度（物品使用速度） | +40% |
 | 运气 | +0 |
-| 免疫摔落伤害 | 启用 |
-| 免疫击退 | 启用 |
+| 星轨导引（射弹变向） | 启用 |
+| 鞭痕印记（召唤减益） | 启用 |
 | 远程武器不消耗弹药 | 启用 |
 
 **阶段限制**：开启后加成随进度分三档放大——肉山前 / 肉山后 / 月亮领主后，各档系数可调；关掉则开局直接获得全部力量。
 
-**解锁机制**：免疫摔落、免疫击退、不耗弹药这三项，可以选择「开局即解锁」，也可以选择「每击败一个不同的 Boss 随机解锁一项，三个解锁全部」。
+**解锁机制**：星轨导引、鞭痕印记、不耗弹药这三项，可以选择「开局即解锁」，也可以选择「每击败一个不同的 Boss 随机解锁一项，三个解锁全部」。
 
 ---
 
@@ -88,10 +67,10 @@ git clone https://github.com/lovethew0rld/Terraria_LLL_Mod.git LLL
 
 ### 战利品与合成
 
-- **战利品倍率**：NPC 掉落数量翻倍，额外份数可选「全部随机 / 全部指定 / 首件指定其余随机」修饰语（钱币特意排除）
+- **战利品倍率**：NPC 掉落数量翻倍，额外份数自动带随机修饰语（可能负面，25% 概率不带；钱币特意排除）
 - **全部战利品掉落**：把掉落表里每一件物品的概率改成 100%，数量区间与触发条件（专家、肉后、世界邪恶等）保持原版，可选包含 Boss。与「倍数」同时开会长乘叠加，建议二选一；需重载模组生效
 - **合成材料消耗**：按百分比缩放所有配方所需材料，最低 1%
-- **新增配方**：魔法海螺、恶魔海螺、宝藏磁石、金钥匙、暗影钥匙；熔岩护身符 ↔ 黑曜石玫瑰 ↔ 岩浆石 可 1:1 互相转换
+- **新增配方**：为大量获取麻烦的物品补了合成途径——信息类 / 移动类 / 钓鱼类饰品、地牢钥匙武器、传送类物品、熔岩三件套互换、腐化 ↔ 猩红互通、魂与灵气互通、宝石互换等，另注册 4 个通用材料组。完整清单见 [`description.txt`](description.txt)
 - **额外宝箱物品**：新建世界时按箱子类型追加「主要物品」
 - **地牢礼物箱**：新建世界时在地牢入口生成一个上锁金箱，内含若干武器
 
@@ -99,7 +78,9 @@ git clone https://github.com/lovethew0rld/Terraria_LLL_Mod.git LLL
 
 - **低血量斩杀**：非 Boss 与 Boss 分别设置斩杀阈值
 - **无敌帧开关**：玩家 / 非玩家各自独立关闭
-- **饰品词条同步**：以第一个饰品栏为模板，把词条复制到其余所有饰品栏与装饰栏
+- **星轨导引**：远程 / 魔法射弹可蓄能变向
+- **鞭痕印记**：召唤物攻击被标记的目标时，附加一段随机减益
+- **饰品词条同步**：以第一个饰品栏为模板，把词条复制到其余所有饰品栏与装饰栏，模板格会高亮显示
 - **首次获得奖励**：落星 → 传送药水、工具腰带 → 建筑师发明背包、闪电靴 → 秒表、猛爪手套 → 每秒伤害计数器
 - 5 种水母敌怪追加掉落「整蛊坐垫」
 
@@ -155,10 +136,10 @@ LLL/
 ├── Buffs/          宇宙增幅器状态增益
 ├── Players/        ModPlayer：属性加成、自动重铸、钓鱼任务、词条同步
 ├── NPCs/           GlobalNPC：掉落、斩杀、Boss 解锁进度
-├── Systems/        ModSystem：战利品、宝箱、商店、特效、任务鱼、无敌帧
+├── Systems/        ModSystem：战利品、宝箱、商店、特效、任务鱼、无敌帧、鞭痕印记、自动重铸高亮
 ├── Tiles/          物块
 ├── WorldGen/       世界生成（地牢礼物箱）
-├── Projectiles/    弹幕
+├── Projectiles/    弹幕（含星轨导引用的射弹标签）
 ├── Localization/   中 / 英本地化（hjson）
 ├── build.txt       模组元数据：显示名、作者、版本
 ├── description.txt 游戏内模组简介

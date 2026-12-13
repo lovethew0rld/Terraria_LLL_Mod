@@ -713,6 +713,17 @@ namespace LLL.Systems
                 .DisableDecraft()
                 .Register();
 
+            // ─── 召唤物 ──────────────────────────────────────────────
+            // 明胶水晶（召唤史莱姆皇后）。
+            // 说明：腐化祭坛和猩红祭坛在原版里是同一个物块类型（TileID.DemonAltar），
+            // 所以这一条配方在两种邪恶世界都能用。
+            Recipe.Create(ItemID.QueenSlimeCrystal)
+                .AddIngredient(ItemID.CrystalShard, 15)
+                .AddIngredient(ItemID.PinkGel, 5)
+                .AddTile(TileID.DemonAltar)
+                .DisableDecraft()
+                .Register();
+
             // ─── 海螺 / 磁石 / 钥匙 ──────────────────────────────────
             // 魔法海螺：传送到海洋
             Recipe.Create(ItemID.MagicConch)

@@ -73,41 +73,9 @@ namespace LLL
         [DefaultValue(2)]
         public int LootMultiplier;
 
-        /// <summary>
-        /// 是否给多倍掉落“额外生成的那几份”战利品附加修饰语（前缀）。默认禁用。
-        /// 只有能附魔的物品生效：武器、带伤害的镐/斧/锤、饰品；鱼竿与时装不附魔。
-        /// 原本掉落的那一份不受影响。
-        /// </summary>
-        [DefaultValue(false)]
-        public bool PrefixExtraLoot;
-
-        // ─────────────────────────────────────────────────────────────
-        // 下面 5 个是三档模式（下拉框直接显示枚举成员名）：
-        //   全部随机           —— 每个额外副本随机取一个修饰语（可负面；25% 概率轮空不加）
-        //   全部指定           —— 每个额外副本都用本分类的指定修饰语
-        //   首件指定其余随机   —— 额外副本第 1 件用指定修饰语，其余随机
-        // 指定修饰语：近战与镐/斧/锤 = 传奇，远程 = 虚幻，魔法 = 神话，召唤 = 无情，饰品 = 护佑。
-        // ─────────────────────────────────────────────────────────────
-
-        /// <summary>近战武器与镐/斧/锤的额外战利品修饰语模式。</summary>
-        [DefaultValue(ExtraLootPrefixMode.AllRandom)]
-        public ExtraLootPrefixMode ExtraLootMeleePrefix;
-
-        /// <summary>远程武器的额外战利品修饰语模式。</summary>
-        [DefaultValue(ExtraLootPrefixMode.AllRandom)]
-        public ExtraLootPrefixMode ExtraLootRangedPrefix;
-
-        /// <summary>魔法武器的额外战利品修饰语模式。</summary>
-        [DefaultValue(ExtraLootPrefixMode.AllRandom)]
-        public ExtraLootPrefixMode ExtraLootMagicPrefix;
-
-        /// <summary>召唤武器（含鞭）的额外战利品修饰语模式。</summary>
-        [DefaultValue(ExtraLootPrefixMode.AllRandom)]
-        public ExtraLootPrefixMode ExtraLootSummonPrefix;
-
-        /// <summary>饰品的额外战利品修饰语模式。</summary>
-        [DefaultValue(ExtraLootPrefixMode.AllRandom)]
-        public ExtraLootPrefixMode ExtraLootAccessoryPrefix;
+        // 说明：多倍掉落“额外生成的那几份”会自动附加随机修饰语（可能负面，25% 概率不带），
+        // 原本掉落的那一份不受影响；只有能附魔的物品参与（武器、带伤害的镐/斧/锤、饰品）。
+        // 不再提供开关与分类模式配置。
 
         // ─────────────────────────────────────────────────────────────
         // 全部战利品掉落

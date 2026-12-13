@@ -131,6 +131,12 @@ namespace LLL.Buffs
                     CorePlayer.FullUnlockBossCount));
             }
 
+            // 星轨蓄能：只在效果启用时显示，方便玩家知道现在存了几发。
+            if (core.IsEffectActive(BooleanBonusEffect.HomingRedirect))
+            {
+                sb.AppendLine(GetText("HomingCharges", core.HomingCharges, config.HomingMaxCharges));
+            }
+
             // ─── 3. 磁力拾取快捷键提示（始终显示，不由布尔加成控制） ──
             if (config.EnableMagnetKey)
             {
@@ -173,9 +179,10 @@ namespace LLL.Buffs
         {
             switch (effect)
             {
-                case BooleanBonusEffect.NoKnockback: return "NoKnockback";
+                case BooleanBonusEffect.HomingRedirect: return "HomingActive";
+                case BooleanBonusEffect.WhipDebuff: return "WhipActive";
                 case BooleanBonusEffect.AmmoConservation: return "AmmoSave";
-                default: return "NoFallDmg";
+                default: return "AmmoSave";
             }
         }
 
@@ -184,9 +191,10 @@ namespace LLL.Buffs
         {
             switch (effect)
             {
-                case BooleanBonusEffect.NoKnockback: return "NoKnockbackLocked";
+                case BooleanBonusEffect.HomingRedirect: return "HomingLocked";
+                case BooleanBonusEffect.WhipDebuff: return "WhipLocked";
                 case BooleanBonusEffect.AmmoConservation: return "AmmoSaveLocked";
-                default: return "NoFallDmgLocked";
+                default: return "AmmoSaveLocked";
             }
         }
     }

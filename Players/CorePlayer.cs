@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using LLL.Buffs;
+using LLL.Projectiles;
 using LLL.Systems;
 using LLL;
 
@@ -54,6 +56,13 @@ namespace LLL
             _unlockedEffects.Clear();
         }
 
+        /// <summary>进入世界时清空运行期的蓄能，避免跨世界残留。</summary>
+        public override void OnEnterWorld()
+        {
+            HomingCharges = 0;
+            RedirectedProjectiles.Clear();
+        }
+
         public override void SaveData(TagCompound tag)
         {
             tag["LLLDefeatedBossTypes"] = new List<int>(_defeatedBossTypes);
@@ -99,8 +108,8 @@ namespace LLL
             LLLConfig config = ModContent.GetInstance<LLLConfig>();
             switch (effect)
             {
-                case BooleanBonusEffect.NoFallDamage: return config.EnableNoFallDamage;
-                case BooleanBonusEffect.NoKnockback: return config.EnableNoKnockback;
+                case BooleanBonusEffect.HomingRedirect: return config.EnableHomingRedirect;
+                case BooleanBonusEffect.WhipDebuff: return config.EnableWhipDebuff;
                 case BooleanBonusEffect.AmmoConservation: return config.EnableAmmoConservation;
                 default: return false;
             }
@@ -247,12 +256,10 @@ namespace LLL
             // 📐 护甲穿透：直接加算
             Player.GetArmorPenetration(DamageClass.Generic) += (int)(config.BonusArmorPen * coeff);
 
-            // ─── 布尔加成（逐个判定：配置启用 + 已解锁） ───
+            // ─── 特殊效果（逐个判定：配置启用 + 已解锁） ───
             // 解锁进度存在本人物存档里（击败 1/2/3 个不同 Boss 逐级解锁）
-            if (IsEffectActive(BooleanBonusEffect.NoFallDamage))
-                Player.noFallDmg = true;
-            if (IsEffectActive(BooleanBonusEffect.NoKnockback))
-                Player.noKnockback = true;
+            // “鞭痕印记”由 GlobalNPC 在命中时处理，这里只维护“星轨导引”的蓄能与变向。
+            UpdateHoming(config);
 
             // ─── 其他防御 / 资源加成 ───
             // 📐 伤害减免：直接加算（上限 90%，由游戏本身限制）
@@ -264,6 +271,142 @@ namespace LLL
 
             // 📐 攻击速度：加算，数值为百分比（如40% → 使用时间减少40%）
             Player.GetAttackSpeed(DamageClass.Generic) += config.BonusAttackSpeed / 100f * coeff;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🌠 星轨导引：蓄能与射弹变向
+        // ═══════════════════════════════════════════════════════════════
+        // 规则（与设计稿一致）：
+        //   - 每 60 帧 +1 发蓄能，上限由 LLLConfig.HomingMaxCharges 控制；死亡不清空。
+        //   - 每 30 帧扫描一次：只考虑离玩家 20~100 格、远程/魔法伤害、且与 200 格内
+        //     敌怪视线通畅的射弹；消耗 1 发，把它的速度方向一次性指向离玩家最近的敌怪。
+        //   - 同一发射弹只吃一次变向；变向后不再追踪，目标死了也不管。
+        //   - 召唤物/哨兵弹幕、鞭子、速度接近 0 的弹幕（持续激光等）一律排除。
+
+        /// <summary>当前储存的星轨蓄能（发）。</summary>
+        public int HomingCharges;
+
+        /// <summary>已经被变向过的射弹（whoAmI），避免同一发吃两次。</summary>
+        private static readonly HashSet<int> RedirectedProjectiles = new HashSet<int>();
+
+        /// <summary>
+        /// 特殊弹幕黑名单：这些要么自带追踪（再变向浪费蓄能），要么是特殊武器弹幕
+        /// （脉冲弓、尖桩发射器、终极棱镜等），不参与星轨导引。
+        /// </summary>
+        private static readonly HashSet<int> ExcludedProjectiles = new HashSet<int>
+        {
+            ProjectileID.PulseBolt,
+            ProjectileID.Stake,
+            ProjectileID.ChlorophyteBullet,
+            ProjectileID.NebulaArcanum,
+            ProjectileID.LastPrismLaser,
+        };
+
+        private const int HomingChargeInterval = 60;    // 每 60 帧 +1 发
+        private const int HomingScanInterval = 30;      // 每 30 帧扫描一次
+        private const float HomingMinDistance = 20f * 16f;
+        private const float HomingMaxDistance = 100f * 16f;
+        private const float HomingEnemyRange = 200f * 16f;
+
+        private void UpdateHoming(LLLConfig config)
+        {
+            if (!IsEffectActive(BooleanBonusEffect.HomingRedirect))
+            {
+                HomingCharges = 0;
+                return;
+            }
+
+            if (Player.dead) return;
+
+            if (Main.GameUpdateCount % HomingChargeInterval == 0 && HomingCharges < config.HomingMaxCharges)
+                HomingCharges++;
+
+            if (Main.GameUpdateCount % HomingScanInterval == 0 && HomingCharges > 0)
+                TryRedirectProjectile();
+        }
+
+        private void TryRedirectProjectile()
+        {
+            // 清掉已经消失的标记，避免 whoAmI 复用后误判。
+            RedirectedProjectiles.RemoveWhere(id =>
+                id < 0 || id >= Main.maxProjectiles || !Main.projectile[id].active);
+
+            Projectile best = null;
+            NPC bestTarget = null;
+            float bestDistance = float.MaxValue;
+
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile projectile = Main.projectile[i];
+                if (!projectile.active || !projectile.friendly) continue;
+                if (projectile.owner != Player.whoAmI) continue;
+                if (RedirectedProjectiles.Contains(i)) continue;
+                if (ExcludedProjectiles.Contains(projectile.type)) continue;
+                if (projectile.IsMinionOrSentryRelated) continue;
+                if (ProjectileID.Sets.IsAWhip[projectile.type]) continue;
+                bool rangedOrMagic = projectile.CountsAsClass(DamageClass.Ranged)
+                    || projectile.CountsAsClass(DamageClass.Magic);
+                if (!rangedOrMagic &&
+                    projectile.TryGetGlobalProjectile<HomingProjectileTag>(out var tag))
+                {
+                    rangedOrMagic = tag.RangedOrMagic;
+                }
+                if (!rangedOrMagic) continue;
+                if (projectile.velocity.LengthSquared() < 1f) continue;
+
+                float distance = Vector2.Distance(projectile.Center, Player.Center);
+                if (distance < HomingMinDistance || distance > HomingMaxDistance) continue;
+                if (distance >= bestDistance) continue;
+
+                NPC target = FindVisibleTarget(projectile);
+                if (target == null) continue;
+
+                best = projectile;
+                bestTarget = target;
+                bestDistance = distance;
+            }
+
+            if (best == null || bestTarget == null) return;
+
+            // 一次性转向：保留原速度大小，只改方向。
+            float speed = best.velocity.Length();
+            Vector2 direction = (bestTarget.Center - best.Center)
+                .SafeNormalize(best.velocity.SafeNormalize(Vector2.UnitX));
+            best.velocity = direction * speed;
+            best.netUpdate = true;
+
+            RedirectedProjectiles.Add(best.whoAmI);
+            HomingCharges--;
+
+            // 很小的视觉提示：让玩家知道这一发被“点亮”了。
+            for (int i = 0; i < 8; i++)
+            {
+                Dust.NewDust(best.position, best.width, best.height,
+                    DustID.GoldCoin, 0f, 0f, 0, default(Color), 1.2f);
+            }
+        }
+
+        /// <summary>找离玩家最近、且从这枚射弹看过去视线通畅的敌怪。</summary>
+        private NPC FindVisibleTarget(Projectile projectile)
+        {
+            NPC result = null;
+            float bestDistance = HomingEnemyRange;
+
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                NPC npc = Main.npc[i];
+                if (!npc.active || npc.friendly) continue;
+                if (!npc.CanBeChasedBy(projectile)) continue;
+
+                float distance = Vector2.Distance(npc.Center, Player.Center);
+                if (distance > bestDistance) continue;
+                if (!Collision.CanHitLine(projectile.Center, 1, 1, npc.Center, 1, 1)) continue;
+
+                result = npc;
+                bestDistance = distance;
+            }
+
+            return result;
         }
 
         // ═══════════════════════════════════════════════════════════════

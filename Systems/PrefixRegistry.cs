@@ -21,7 +21,7 @@ namespace LLL.Systems
     /// </summary>
     public class PrefixRegistry : ModSystem
     {
-        /// <summary>“随机”模式下轮空（不加任何修饰语）的概率，单位 %。</summary>
+        /// <summary>轮空（不加任何修饰语）的概率，单位 %。</summary>
         public const int NoPrefixChancePercent = 25;
 
         /// <summary>物品类型 → 该类型的合法修饰语池（缓存，避免每次掉落都遍历上百个修饰语）。</summary>
