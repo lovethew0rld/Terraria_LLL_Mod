@@ -27,13 +27,12 @@ namespace LLL
         // ═══════════════════════════════════════════════════════════════
         // 规则：
         //   击败第 1 个不同 Boss → 从未解锁且已启用的效果里随机解锁 1 个
-        //   击败第 2 个不同 Boss → 再随机解锁 1 个
-        //   击败第 3 个不同 Boss → 全部解锁
-        // 不追究历史进度：启用模组（进世界）之前打过的 Boss 不算，完结存档也要重新打 3 个。
+        //   击败第 2 个不同 Boss → 全部解锁
+        // 不追究历史进度：启用模组（进世界）之前打过的 Boss 不算，完结存档也要重新打 2 个。
         // 检测工作由 Systems/BossProgressDetector 负责，这里只管记录与解锁。
 
         /// <summary>解锁全部效果所需的“不同 Boss”数量。</summary>
-        public const int FullUnlockBossCount = 3;
+        public const int FullUnlockBossCount = 2;
 
         private readonly HashSet<int> _defeatedBossTypes = new HashSet<int>();
         private readonly HashSet<int> _unlockedEffects = new HashSet<int>();
@@ -110,7 +109,6 @@ namespace LLL
             {
                 case BooleanBonusEffect.HomingRedirect: return config.EnableHomingRedirect;
                 case BooleanBonusEffect.WhipDebuff: return config.EnableWhipDebuff;
-                case BooleanBonusEffect.AmmoConservation: return config.EnableAmmoConservation;
                 default: return false;
             }
         }
@@ -257,7 +255,7 @@ namespace LLL
             Player.GetArmorPenetration(DamageClass.Generic) += (int)(config.BonusArmorPen * coeff);
 
             // ─── 特殊效果（逐个判定：配置启用 + 已解锁） ───
-            // 解锁进度存在本人物存档里（击败 1/2/3 个不同 Boss 逐级解锁）
+            // 解锁进度存在本人物存档里（击败 1/2 个不同 Boss 逐级解锁）
             // “鞭痕印记”由 GlobalNPC 在命中时处理，这里只维护“星轨导引”的蓄能与变向。
             UpdateHoming(config);
 
@@ -427,12 +425,15 @@ namespace LLL
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // 🏹 弹药节省（100% 不消耗）
+        // 🏹 弹药节省（按配置概率）
         // ═══════════════════════════════════════════════════════════════
         public override bool CanConsumeAmmo(Item weapon, Item ammo)
         {
-            // 条件：不消耗弹药已解锁（且配置启用）+ 当前武器为远程
-            if (IsEffectActive(BooleanBonusEffect.AmmoConservation) && weapon.CountsAsClass(DamageClass.Ranged))
+            LLLConfig config = ModContent.GetInstance<LLLConfig>();
+            int chance = (int)(config.AmmoConservationChance * GetCurrentCoefficient());
+
+            // 实际概率 = 配置值 × 当前阶段系数；100% 时等价于旧版的“永远不消耗”。
+            if (chance > 0 && weapon.CountsAsClass(DamageClass.Ranged) && Main.rand.Next(100) < chance)
             {
                 return false; // 返回 false 表示不消耗弹药
             }

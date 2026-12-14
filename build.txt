@@ -1,6 +1,6 @@
 displayName = 宇宙增幅器
 author = LLL
-version = 3.10.5
+version = 3.10.9
 hideCode = false
 hideResources = false
 includeSource = true

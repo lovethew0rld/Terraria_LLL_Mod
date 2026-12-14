@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -11,23 +13,23 @@ namespace LLL.Players
     /// 饰品词条同步（俗称“自动重铸”）。
     ///
     /// 【它做什么】
-    /// 以「第一个饰品栏」（Player.armor[3]）为模板，把它的词条（Item.prefix）覆盖到
-    /// 其余所有饰品栏与装饰栏：
+    /// 点击任意一个功能饰品栏右上角的“小眼睛”（可见性开关），
+    /// 就把该格饰品的词条（Item.prefix）覆盖到其余所有饰品栏与装饰栏：
     ///   · 原版 7 个饰品栏（armor[3..9]）与 7 个装饰栏（armor[13..19]）
     ///   · 其它模组注册的额外饰品栏（ModAccessorySlot 的 FunctionalItem / VanityItem）
     ///
     /// 【什么时候触发】
-    ///   1. 总开关从「关」变「开」的那一帧；
-    ///   2. 第一格的签名（物品 ID + 词条）发生变化：
-    ///        - 空格子放入带词条的饰品
-    ///        - 取下来再放回（哪怕还是同一件）
-    ///        - 直接换成另一件饰品
-    ///        - 用哥布林等途径重铸了第一格
-    ///   3. 进入世界（功能已开启时）先对齐一次。
+    /// 只由“小眼睛”触发，完全手动：
+    ///   · 原版：Player.hideVisibleAccessory[3..9] 发生变化
+    ///   · 模组额外栏：ModAccessorySlot.HideVisuals 发生变化
+    /// 每 30 帧对比一次快照；一次只处理“恰好一格变化”的情况，
+    /// 多格同时变化（切换 Loadout、其它模组批量改可见性）直接忽略。
     ///
     /// 【什么时候什么都不做】
-    /// 第一格是空的 / 不是饰品 / 词条为 0（素饰品）→ 整体跳过，
-    /// 绝不会把别的格子上的词条“洗白”。
+    ///   · 总开关关闭
+    ///   · 来源格为空 / 不是饰品 / 词条为 0（素饰品）
+    ///   · 一次检查里多格同时变化
+    ///   · 进世界 / 刚打开开关：只建立快照，不自动同步
     ///
     /// 【为什么只改 prefix 就够】
     /// 饰品词条的加成是 Player.ApplyEquipFunctional 每帧按 item.prefix 现算的，
@@ -46,14 +48,20 @@ namespace LLL.Players
         private const int FirstVanitySlot = 13;
         private const int VanillaSlotCount = 7;
 
-        /// <summary>
-        /// 上一帧看到的第一格签名。(type, prefix) = (-1, 0) 表示空格或不是饰品。
-        /// 进世界 / 新建人物时重置，这样第一帧就会被当作“变化”而触发一次对齐。
-        /// </summary>
-        private (int type, int prefix) _lastSource = (-1, 0);
+        /// <summary>每 30 帧检查一次可见性快照（0.1667 秒）。</summary>
+        private const int DetectionInterval = 10;
 
-        /// <summary>上一帧的总开关状态，用来识别“刚刚被打开”。</summary>
-        private bool _wasEnabled;
+        /// <summary>上一帧的可见性快照（原版 armor 索引）。</summary>
+        private bool[] _lastHideVisible;
+
+        /// <summary>上一帧的可见性快照（模组额外栏）。</summary>
+        private readonly Dictionary<ModAccessorySlot, bool> _lastExtraHidden =
+            new Dictionary<ModAccessorySlot, bool>();
+
+        /// <summary>
+        /// 是否已经建立过快照。进世界 / 打开开关后的第一帧只建立快照，不触发同步。
+        /// </summary>
+        private bool _hasSnapshot;
 
         // ═══════════════════════════════════════════════════════════════
         // 🔄 生命周期：重置状态
@@ -61,25 +69,32 @@ namespace LLL.Players
 
         public override void Initialize()
         {
-            _lastSource = (-1, 0);
-            _wasEnabled = false;
+            ResetSnapshot();
         }
 
         public override void OnEnterWorld()
         {
-            // 进世界时清掉上一份世界的记录，让这一帧按“变化”处理 → 自动对齐一次
-            _lastSource = (-1, 0);
-            _wasEnabled = false;
+            // 全手动：进世界只重建快照，不自动同步。
+            ResetSnapshot();
+        }
+
+        public override void OnRespawn()
+        {
+            // 防止死亡/重生时可见性被重置，被误判成“点了眼睛”。
+            ResetSnapshot();
+        }
+
+        private void ResetSnapshot()
+        {
+            _hasSnapshot = false;
+            _lastHideVisible = null;
+            _lastExtraHidden.Clear();
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // ⚙️ 每帧：检测触发条件
+        // ⚙️ 每 30 帧：对比可见性快照，找出被点击的那一格
         // ═══════════════════════════════════════════════════════════════
 
-        /// <summary>
-        /// 放在 PostUpdateEquips：每帧装备结算结束后检查一次。
-        /// 改完词条最迟在下一帧的装备结算里生效（1/60 秒，实际无感）。
-        /// </summary>
         public override void PostUpdateEquips()
         {
             // 只处理本地玩家（模组的其余功能同样只考虑单人）
@@ -87,34 +102,98 @@ namespace LLL.Players
 
             LLLServerConfig config = ModContent.GetInstance<LLLServerConfig>();
 
-            // 关掉时清空“刚打开”的标记，下次打开能再次触发
             if (!config.EnableAutoReforge)
             {
-                _wasEnabled = false;
+                // 关闭期间不记录；重新打开后从当前状态重建快照，不会把关闭期间的变化当成点击。
+                _hasSnapshot = false;
                 return;
             }
 
-            bool justEnabled = !_wasEnabled;
-            _wasEnabled = true;
+            if (!_hasSnapshot)
+            {
+                CaptureSnapshot();
+                return;
+            }
 
-            Item source = Player.armor[FirstAccessorySlot];
-            (int type, int prefix) signature = DescribeSource(source);
+            if (Main.GameUpdateCount % DetectionInterval != 0) return;
 
-            bool sourceChanged = signature != _lastSource;
-            _lastSource = signature;
+            int changedVanillaSlot = -1;
+            ModAccessorySlot changedModSlot = null;
+            int changeCount = 0;
 
-            if (!justEnabled && !sourceChanged) return;
+            // ─── 原版饰品栏的“小眼睛” ───
+            bool[] hide = Player.hideVisibleAccessory;
+            for (int i = FirstAccessorySlot; i < FirstAccessorySlot + VanillaSlotCount; i++)
+            {
+                if (i >= hide.Length || _lastHideVisible == null || i >= _lastHideVisible.Length) break;
+                if (hide[i] == _lastHideVisible[i]) continue;
 
-            // 源无效（空 / 非饰品 / 素饰品）→ 整体跳过，不动任何格子
-            if (signature.type < 0 || signature.prefix <= 0) return;
+                changedVanillaSlot = i;
+                changeCount++;
+            }
 
-            int changed = SyncAll(signature.prefix, config);
+            // ─── 模组额外饰品栏的“小眼睛” ───
+            if (ModAccessorySlot.Player == Player)
+            {
+                foreach (ModAccessorySlot slot in ModContent.GetContent<ModAccessorySlot>())
+                {
+                    if (slot == null) continue;
+                    if (!_lastExtraHidden.TryGetValue(slot, out bool last)) continue;
+                    if (slot.HideVisuals == last) continue;
+
+                    changedModSlot = slot;
+                    changeCount++;
+                }
+            }
+
+            CaptureSnapshot();
+
+            // 只认“恰好一格变化”；多格同时变化视为异常 / 套装切换，忽略。
+            if (changeCount != 1) return;
+
+            Item source = changedVanillaSlot >= 0
+                ? Player.armor[changedVanillaSlot]
+                : changedModSlot?.FunctionalItem;
+
+            // 来源格为空 / 不是饰品 / 没有词条（素饰品）→ 跳过，避免把别人洗白。
+            if (source == null || source.IsAir || !source.accessory) return;
+            if (source.prefix <= 0) return;
+            if (!source.IsAPrefixableAccessory()) return;
+
+            int changed = SyncAll(source.prefix, config, changedVanillaSlot, changedModSlot);
             if (changed <= 0) return;
 
-            Mod.Logger.Info($"[饰品词条同步] 以第一格为模板，已同步 {changed} 件饰品（词条 {signature.prefix}）。");
+            string sourceLabel = changedVanillaSlot >= 0
+                ? $"armor[{changedVanillaSlot}]"
+                : changedModSlot?.GetType().Name ?? "unknown";
+
+            Mod.Logger.Info(Language.GetTextValue(
+                "Mods.LLL.Logs.AutoReforgeSynced",
+                sourceLabel, changed, source.prefix));
 
             string message = Language.GetTextValue("Mods.LLL.Messages.AutoReforgeSynced", changed);
             Main.NewText(message, new Color(120, 200, 255));
+        }
+
+        /// <summary>记录当前所有可见性开关的状态。</summary>
+        private void CaptureSnapshot()
+        {
+            bool[] hide = Player.hideVisibleAccessory;
+            if (_lastHideVisible == null || _lastHideVisible.Length != hide.Length)
+                _lastHideVisible = new bool[hide.Length];
+            Array.Copy(hide, _lastHideVisible, hide.Length);
+
+            _lastExtraHidden.Clear();
+            if (ModAccessorySlot.Player == Player)
+            {
+                foreach (ModAccessorySlot slot in ModContent.GetContent<ModAccessorySlot>())
+                {
+                    if (slot == null) continue;
+                    _lastExtraHidden[slot] = slot.HideVisuals;
+                }
+            }
+
+            _hasSnapshot = true;
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -123,16 +202,20 @@ namespace LLL.Players
 
         /// <summary>
         /// 把指定词条覆盖到所有目标格子，返回真正被改动的件数。
+        /// sourceVanillaSlot / sourceModSlot 是模板格，本身不再被覆盖。
         /// </summary>
-        private int SyncAll(int prefix, LLLServerConfig config)
+        private int SyncAll(int prefix, LLLServerConfig config, int sourceVanillaSlot, ModAccessorySlot sourceModSlot)
         {
             int changed = 0;
 
-            // ─── 原版饰品栏（跳过第一格本身） ───
+            // ─── 原版饰品栏（跳过模板格） ───
             if (config.AutoReforgeIncludeAccessories)
             {
-                for (int i = FirstAccessorySlot + 1; i < FirstAccessorySlot + VanillaSlotCount; i++)
+                for (int i = FirstAccessorySlot; i < FirstAccessorySlot + VanillaSlotCount; i++)
+                {
+                    if (i == sourceVanillaSlot) continue;
                     changed += TryApplyPrefix(Player.armor[i], prefix);
+                }
             }
 
             // ─── 原版装饰栏 ───
@@ -152,7 +235,8 @@ namespace LLL.Players
                 {
                     if (slot == null) continue;
 
-                    if (config.AutoReforgeIncludeAccessories)
+                    // 模板格的功能饰品跳过；同一格的装饰品仍作为目标。
+                    if (config.AutoReforgeIncludeAccessories && slot != sourceModSlot)
                         changed += TryApplyPrefix(slot.FunctionalItem, prefix);
 
                     if (config.AutoReforgeIncludeVanity)
@@ -175,21 +259,6 @@ namespace LLL.Players
 
             // Item.Prefix 内部还会再校验一次，并重算 damage / crit / value 等数值
             return item.Prefix(prefix) ? 1 : 0;
-        }
-
-        // ═══════════════════════════════════════════════════════════════
-        // 🏷️ 取第一格的签名
-        // ═══════════════════════════════════════════════════════════════
-
-        /// <summary>
-        /// 把物品压缩成 (type, prefix)。空格 / 非饰品统一返回 (-1, 0)。
-        /// 用“物品 ID + 词条”当签名，可以同时识别“换了物品”和“换了词条”；
-        /// 取出再放回会经过 (-1, 0)，所以同一件物品重新放上去也算一次变化。
-        /// </summary>
-        private static (int type, int prefix) DescribeSource(Item item)
-        {
-            if (item == null || item.IsAir || !item.accessory) return (-1, 0);
-            return (item.type, item.prefix);
         }
     }
 }

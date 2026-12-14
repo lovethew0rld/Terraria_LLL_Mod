@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using LLL.Players;
 
@@ -112,8 +113,12 @@ namespace LLL.Systems
             if (!player.RecordBoss(bossType)) return;
 
             ModContent.GetInstance<BossProgressDetector>().Mod.Logger.Info(
-                $"[宇宙增幅] Boss 进度：{player.DefeatedBossCount}/{CorePlayer.FullUnlockBossCount} 个不同 Boss"
-                + $"（本次记录类型 {bossType}，已解锁效果 [{string.Join(",", player.UnlockedEffectIds)}]）");
+                Language.GetTextValue(
+                    "Mods.LLL.Logs.BossProgress",
+                    player.DefeatedBossCount,
+                    CorePlayer.FullUnlockBossCount,
+                    bossType,
+                    string.Join(",", player.UnlockedEffectIds)));
         }
 
         /// <summary>当前所有“已击败”的原版 Boss 类型编号。</summary>

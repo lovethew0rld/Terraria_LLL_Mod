@@ -1,5 +1,6 @@
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using System;
 using LLL;
@@ -31,7 +32,8 @@ namespace LLL.Systems
         {
             // ─── 草种组 ──────────────────────────────────────────────
             // 包含所有类型的草种/花种，用于合成草药袋等。
-            var grassSeedGroup = new RecipeGroup(() => "任意草种",
+            var grassSeedGroup = new RecipeGroup(
+                () => Language.GetTextValue("Mods.LLL.RecipeGroups.AnyGrassSeed"),
                 ItemID.Seed,
                 ItemID.MushroomGrassSeeds,
                 ItemID.JungleGrassSeeds,

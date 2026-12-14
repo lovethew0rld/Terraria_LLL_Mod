@@ -136,10 +136,11 @@ namespace LLL
         public float BonusLuck;
 
         /// <summary>
-        /// 是否为远程武器提供 100% 不消耗弹药的效果。默认启用。
+        /// 远程武器不消耗弹药的触发概率（0~100%）。默认 100%。
         /// </summary>
-        [DefaultValue(true)]
-        public bool EnableAmmoConservation;
+        [Range(0, 100)]
+        [DefaultValue(100)]
+        public int AmmoConservationChance;
 
         // ==================== 进度阶段限制 ====================
         [Header("$Mods.LLL.Configs.LLLConfig.Headers.Progression")]
@@ -176,8 +177,8 @@ namespace LLL
         public float Phase3Coefficient;
 
         /// <summary>
-        /// 是否在开局时即解锁星轨导引、鞭痕印记、不消耗弹药这三个效果。
-        /// 关闭则每击败一个不同的 Boss 随机解锁一个，击败三个不同 Boss 后全部解锁。
+        /// 是否在开局时即解锁星轨导引、鞭痕印记这两个效果。
+        /// 关闭则每击败一个不同的 Boss 随机解锁一个，击败两个不同 Boss 后全部解锁。
         /// </summary>
         [DefaultValue(false)]
         public bool UnlockBooleanBonusesAtStart;
@@ -188,12 +189,19 @@ namespace LLL
         [DefaultValue(true)]
         public bool EnableMagnetKey;
 
+        [Header("$Mods.LLL.Configs.LLLConfig.Headers.Display")]
+
         /// <summary>
         /// 是否在召唤法杖的物品说明、以及召唤物 buff 的描述里，显示「当前数量 / 栏位上限」。
         /// 默认启用；关闭后这两个地方都不再显示这一行。
         /// </summary>
-        [Header("$Mods.LLL.Configs.LLLConfig.Headers.Display")]
         [DefaultValue(true)]
         public bool ShowMinionCount;
+
+        /// <summary>
+        /// 是否给宇宙增幅 Buff 的名称和描述使用斜向彩虹渐变。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableRainbowBuffText;
     }
 }

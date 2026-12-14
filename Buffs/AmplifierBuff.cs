@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -84,6 +86,8 @@ namespace LLL.Buffs
             int mana = (int)(config.BonusMaxMana * coeff);
             // 📐 魔力消耗减免：取整百分比
             int manaCost = (int)(config.ManaCostReduction * coeff);
+            // 📐 弹药节省概率：配置值 × 阶段系数
+            int ammoChance = (int)(config.AmmoConservationChance * coeff);
             // 📐 挖掘速度：取整百分比
             int pick = (int)(config.MiningSpeedIncrease * coeff);
             // 📐 攻击速度：取整百分比
@@ -103,13 +107,14 @@ namespace LLL.Buffs
             sb.AppendLine(GetText("MaxLife", life));
             sb.AppendLine(GetText("MaxMana", mana));
             sb.AppendLine(GetText("ManaCost", manaCost));
+            sb.AppendLine(GetText("AmmoChance", ammoChance));
             sb.AppendLine(GetText("PickSpeed", pick));
             sb.AppendLine(GetText("AttackSpeed", atkSpeed));
             sb.AppendLine(GetText("MaxMinions", minions));
             sb.AppendLine(GetText("MaxTurrets", turrets));
             sb.AppendLine(GetText("Luck", luck));
 
-            // ─── 2. 布尔加成：三态显示 + Boss 解锁进度 ──────────────
+            // ─── 2. 两个布尔加成：三态显示 + Boss 解锁进度 ──────────────
             // 判定统一走本人物存档里的 CorePlayer（配置启用 + 是否已解锁）
             CorePlayer core = Main.LocalPlayer.GetModPlayer<CorePlayer>();
 
@@ -125,7 +130,7 @@ namespace LLL.Buffs
 
             if (anyEffectEnabled && !core.AllUnlocked)
             {
-                // 进度行：击败 1 / 2 / 3 个不同 Boss 逐级解锁
+                // 进度行：击败 1 / 2 个不同 Boss 逐级解锁
                 sb.AppendLine(GetText("BossProgress",
                     System.Math.Min(core.DefeatedBossCount, CorePlayer.FullUnlockBossCount),
                     CorePlayer.FullUnlockBossCount));
@@ -150,7 +155,16 @@ namespace LLL.Buffs
             }
 
             // 将构建好的文本赋值给 tip 参数
-            tip = sb.ToString();
+            if (config.EnableRainbowBuffText)
+            {
+                // 先剥掉本地化文本里的固定颜色标签，再统一铺一层斜向彩虹渐变。
+                buffName = ApplyDiagonalRainbow(StripColorTags(buffName));
+                tip = ApplyDiagonalRainbow(StripColorTags(sb.ToString()));
+            }
+            else
+            {
+                tip = sb.ToString();
+            }
 
             // 稀有度颜色（由配置决定，这里保持默认即可）
             rare = 0;
@@ -181,8 +195,7 @@ namespace LLL.Buffs
             {
                 case BooleanBonusEffect.HomingRedirect: return "HomingActive";
                 case BooleanBonusEffect.WhipDebuff: return "WhipActive";
-                case BooleanBonusEffect.AmmoConservation: return "AmmoSave";
-                default: return "AmmoSave";
+                default: return "WhipActive";
             }
         }
 
@@ -193,9 +206,74 @@ namespace LLL.Buffs
             {
                 case BooleanBonusEffect.HomingRedirect: return "HomingLocked";
                 case BooleanBonusEffect.WhipDebuff: return "WhipLocked";
-                case BooleanBonusEffect.AmmoConservation: return "AmmoSaveLocked";
-                default: return "AmmoSaveLocked";
+                default: return "WhipLocked";
             }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🌈 斜向彩虹渐变
+        // ═══════════════════════════════════════════════════════════════
+        // 做法和“彩虹绳”一类物品的描述类似：把每个可见字符单独包上
+        // [c/RRGGBB:字] 标签，色相由“列号 + 行号 × 行偏移”决定，
+        // 于是颜色沿对角线变化；再叠一点时间偏移，让整条彩虹缓慢流动。
+
+        private static readonly Regex ColorTagRegex =
+            new Regex(@"\[c/[0-9A-Fa-f]{6}:([^\]]*)\]", RegexOptions.Compiled);
+
+        /// <summary>去掉 [c/XXXXXX:...] 颜色标签，只留纯文本。</summary>
+        private static string StripColorTags(string text) =>
+            ColorTagRegex.Replace(text, "$1");
+
+        /// <summary>给整段文本铺上斜向、缓慢流动的彩虹渐变。</summary>
+        private static string ApplyDiagonalRainbow(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+
+            var sb = new StringBuilder(text.Length * 6);
+            int line = 0;
+            int column = 0;
+            float timeHue = Main.GlobalTimeWrappedHourly * 0.08f; // 流动速度
+
+            foreach (char c in text)
+            {
+                if (c == '\n')
+                {
+                    sb.Append(c);
+                    line++;
+                    column = 0;
+                    continue;
+                }
+
+                if (c == '\r')
+                {
+                    sb.Append(c);
+                    continue;
+                }
+
+                // 空格/制表符不包颜色标签，节省字符串长度。
+                if (char.IsWhiteSpace(c))
+                {
+                    sb.Append(c);
+                    column++;
+                    continue;
+                }
+
+                // 列方向变化慢、行方向变化快 → 视觉上呈斜向渐变。
+                float hue = (timeHue + column * 0.012f + line * 0.05f) % 1f;
+                Color color = Main.hslToRgb(hue, 1f, 0.58f);
+
+                sb.Append("[c/");
+                sb.Append(color.R.ToString("X2"));
+                sb.Append(color.G.ToString("X2"));
+                sb.Append(color.B.ToString("X2"));
+                sb.Append(':');
+                sb.Append(c);
+                sb.Append(']');
+
+                column++;
+            }
+
+            return sb.ToString();
         }
     }
 }

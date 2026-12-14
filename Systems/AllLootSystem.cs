@@ -1,6 +1,7 @@
 using Terraria;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using LLL;
 
@@ -57,8 +58,11 @@ namespace LLL.Systems
                     forcedRules += ForceRule(rule, 0);
             }
 
-            Mod.Logger.Info($"[全部掉落] 已处理 {visitedNpcs} 种敌怪、{forcedRules} 条掉落规则的概率（" +
-                            $"{(config.AllLootIncludeBoss ? "包含" : "不含")} Boss）。");
+            string logKey = config.AllLootIncludeBoss
+                ? "Mods.LLL.Logs.AllLootProcessedWithBoss"
+                : "Mods.LLL.Logs.AllLootProcessedWithoutBoss";
+
+            Mod.Logger.Info(Language.GetTextValue(logKey, visitedNpcs, forcedRules));
         }
 
         /// <summary>

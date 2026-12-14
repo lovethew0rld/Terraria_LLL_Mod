@@ -17,11 +17,12 @@ Items: {
 			世界剩余有效宝箱总数：{0}
 			[c/FFD700:宝藏在召唤！！！]
 			[c/FF0000:警告：传送位置可能不安全]
-			右键切换为花之魔镜
 			'''
 		NoChestsFound: 地图中似乎已经没有未开启的宝箱了！
 		ChestListHeader: --- 剩余宝箱分布 ---
 		UnknownChest: 未知宝箱
+		SwitchUnlocked: 右键切换为花之魔镜
+		SwitchLocked: 击败机械三王后，可以右键切换为花之魔镜
 	}
 
 	PlanteraMagicMirror: {
@@ -150,9 +151,13 @@ Configs: {
 			Tooltip: 增加运气值。默认值为 0。
 		}
 
-		EnableAmmoConservation: {
-			Label: 启用100%弹药节省
-			Tooltip: 是否为远程武器提供100%不消耗弹药的效果。默认值为 启用。
+		AmmoConservationChance: {
+			Label: 不消耗弹药概率 (%)
+			Tooltip:
+				'''
+				远程武器每次消耗弹药时，有多少概率不消耗。范围 0~100，默认 100。
+				实际概率 = 配置值 × 当前阶段系数（关闭阶段限制后等于配置值）。
+				'''
 		}
 
 		EnableProgression: {
@@ -179,8 +184,8 @@ Configs: {
 			Label: 开局即解锁特殊效果
 			Tooltip:
 				'''
-				   开启后，星轨导引、鞭痕印记、不消耗弹药三个效果开局即生效
-				   关闭则每击败一个不同的 Boss 随机解锁一个效果，击败三个不同 Boss 后全部解锁
+				   开启后，星轨导引、鞭痕印记两个效果开局即生效
+				   关闭则每击败一个不同的 Boss 随机解锁一个效果，击败两个不同 Boss 后全部解锁
 				   
 				'''
 		}
@@ -193,6 +198,11 @@ Configs: {
 		ShowMinionCount: {
 			Label: 显示召唤物数量
 			Tooltip: 在召唤法杖的物品说明与召唤物状态栏描述里，显示「当前数量/栏位上限」，例如 3/15
+		}
+
+		EnableRainbowBuffText: {
+			Label: 宇宙增幅彩虹描述
+			Tooltip: 是否给宇宙增幅 Buff 的名称和描述使用斜向、缓慢流动的彩虹渐变。默认启用。
 		}
 	}
 
@@ -402,9 +412,9 @@ Configs: {
 			Label: 启用饰品词条同步
 			Tooltip:
 				'''
-				开启后以第一个饰品栏为模板：只要它的词条发生变化（空格子放入带词条的饰品、
-				取下再放回、直接换另一件、重铸它），就把该词条覆盖到其余所有饰品栏与装饰栏。
-				第一格为空、或第一格没有词条时整体跳过，不会清洗别人身上的词条。默认禁用。
+				开启后，点击任意功能饰品栏右上角的小眼睛，就把该格饰品的词条同步到其它饰品栏与装饰栏。
+				完全手动触发；关闭后点击眼睛不会同步。
+				来源格为空、或饰品没有词条时跳过，不会洗掉其他饰品已有的词条。默认禁用。
 				'''
 		}
 
@@ -481,10 +491,9 @@ Buffs: {
 		Luck: "[c/DA70D6:提高{0:F1}幸运]"
 		HomingActive: "[c/00FF00:星轨导引 ✓]"
 		WhipActive: "[c/FF00FF:鞭痕印记 ✓]"
-		AmmoSave: "[c/FF69B4:远程武器不消耗弹药 ✓]"
+		AmmoChance: "[c/FF69B4:远程武器有{0}%概率不消耗弹药]"
 		HomingLocked: "[c/808080:✗ 星轨导引（击败 Boss 后随机解锁）]"
 		WhipLocked: "[c/808080:✗ 鞭痕印记（击败 Boss 后随机解锁）]"
-		AmmoSaveLocked: "[c/808080:✗ 远程武器不消耗弹药（击败 Boss 后随机解锁）]"
 		HomingCharges: "[c/00FF00:星轨蓄能：{0}/{1}]"
 		BossProgress: "[c/FFD700:Boss 解锁进度：{0}/{1} 个不同 Boss]"
 		MagnetTip: "[c/FF1493:按下 {0} 传送掉落物]"
@@ -504,6 +513,23 @@ Messages: {
 	ItemGrabbed: 已获取 {0} 个 {1}！
 	AutoReforgeSynced: 已同步 {0} 件饰品的词条
 }
+
+Logs: {
+	AutoReforgeSynced: "[饰品词条同步] 以 {0} 为模板，已同步 {1} 件饰品（词条 {2}）。"
+	AllLootProcessedWithBoss: "[全部掉落] 已处理 {0} 种敌怪、{1} 条掉落规则的概率（包含 Boss）。"
+	AllLootProcessedWithoutBoss: "[全部掉落] 已处理 {0} 种敌怪、{1} 条掉落规则的概率（不含 Boss）。"
+	BossProgress: "[宇宙增幅] Boss 进度：{0}/{1} 个不同 Boss（本次记录类型 {2}，已解锁效果 [{3}]）"
+	ChestWorldChanged: "[宝箱额外物品] 世界已切换（{0} → {1}），放弃本次待处理任务。"
+	ChestSaveFailed: "[宝箱额外物品] 世界保存失败（物品已加入内存，会在下次自动存档时落盘）：{0}"
+	ChestApplyFailed: "[宝箱额外物品] 执行失败：{0}"
+	ChestSkipGroup: "[宝箱额外物品] 跳过分组 {0}：池中只有 {1} 件物品"
+	ChestGroupPool: "[宝箱额外物品] 分组 {0}：池({1})=[{2}]"
+	ChestGenerated: "[宝箱额外物品] 箱子#{0} ({1},{2}) {3} 额外生成 {4} 件：[{5}]"
+	ChestComplete: "[宝箱额外物品] 完成：可处理箱子 {0} 个，分组 {1} 个（跳过池<2 的 {2} 个），实际修改 {3} 个箱子，新增物品 {4} 件。"
+	PrefixRegistryLoaded: "[额外战利品] 已读取到 {0} 个修饰语（原版 + 所有模组），随机时会从这件物品的合法修饰语里取。"
+}
+
+RecipeGroups.AnyGrassSeed: 任意草种
 
 UI: {
 	MinionCount: "[c/FFD700:召唤物：{0}/{1}（剩余 {2} 格）]"

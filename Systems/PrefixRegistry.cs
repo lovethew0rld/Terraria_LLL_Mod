@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace LLL.Systems
@@ -30,7 +31,9 @@ namespace LLL.Systems
         /// <summary>一进世界就打印读到的修饰语数量。</summary>
         public override void OnWorldLoad()
         {
-            Mod.Logger.Info($"[额外战利品] 已读取到 {PrefixLoader.PrefixCount - 1} 个修饰语（原版 + 所有模组），随机时会从这件物品的合法修饰语里取。");
+            Mod.Logger.Info(Language.GetTextValue(
+                "Mods.LLL.Logs.PrefixRegistryLoaded",
+                PrefixLoader.PrefixCount - 1));
         }
 
         /// <summary>模组卸载时清缓存，避免重载后残留旧 ID。</summary>

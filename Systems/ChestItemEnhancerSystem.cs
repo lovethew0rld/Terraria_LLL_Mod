@@ -3,6 +3,7 @@ using System.Linq;
 using Terraria;
 using Terraria.ID;
 using Terraria.IO;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using LLL;
@@ -113,7 +114,8 @@ namespace LLL.Systems
             if (Main.worldID != _pendingWorldId)
             {
                 if (ModContent.GetInstance<LLLServerConfig>().EnableChestItemChainDebugLog)
-                    Mod.Logger.Info($"[宝箱额外物品] 世界已切换（{_pendingWorldId} → {Main.worldID}），放弃本次待处理任务。");
+                    Mod.Logger.Info(Language.GetTextValue(
+                        "Mods.LLL.Logs.ChestWorldChanged", _pendingWorldId, Main.worldID));
                 return;
             }
 
@@ -131,12 +133,14 @@ namespace LLL.Systems
                 }
                 catch (System.Exception saveException)
                 {
-                    Mod.Logger.Error("[宝箱额外物品] 世界保存失败（物品已加入内存，会在下次自动存档时落盘）：" + saveException);
+                    Mod.Logger.Error(Language.GetTextValue(
+                        "Mods.LLL.Logs.ChestSaveFailed", saveException));
                 }
             }
             catch (System.Exception exception)
             {
-                Mod.Logger.Error("[宝箱额外物品] 执行失败：" + exception);
+                Mod.Logger.Error(Language.GetTextValue(
+                    "Mods.LLL.Logs.ChestApplyFailed", exception));
             }
         }
 
@@ -193,7 +197,8 @@ namespace LLL.Systems
                 {
                     skippedGroups++;
                     if (debug)
-                        Mod.Logger.Info($"[宝箱额外物品] 跳过分组 {pair.Key}：池中只有 {pair.Value.Count} 件物品");
+                        Mod.Logger.Info(Language.GetTextValue(
+                            "Mods.LLL.Logs.ChestSkipGroup", pair.Key, pair.Value.Count));
                     continue;
                 }
 
@@ -204,7 +209,8 @@ namespace LLL.Systems
                 if (debug)
                 {
                     string list = string.Join(", ", sorted.Select(type => $"{Lang.GetItemNameValue(type)}({type})"));
-                    Mod.Logger.Info($"[宝箱额外物品] 分组 {pair.Key}：池({sorted.Length})=[{list}]");
+                    Mod.Logger.Info(Language.GetTextValue(
+                        "Mods.LLL.Logs.ChestGroupPool", pair.Key, sorted.Length, list));
                 }
             }
 
@@ -266,12 +272,15 @@ namespace LLL.Systems
                 {
                     string names = string.Join(", ",
                         toAdd.Take(addedHere).Select(type => $"{Lang.GetItemNameValue(type)}({type})"));
-                    Mod.Logger.Info($"[宝箱额外物品] 箱子#{chestIndex} ({chest.x},{chest.y}) {key} 额外生成 {addedHere} 件：[{names}]");
+                    Mod.Logger.Info(Language.GetTextValue(
+                        "Mods.LLL.Logs.ChestGenerated",
+                        chestIndex, chest.x, chest.y, key, addedHere, names));
                 }
             }
 
-            Mod.Logger.Info($"[宝箱额外物品] 完成：可处理箱子 {chestCount} 个，分组 {pools.Count} 个（跳过池<2 的 {skippedGroups} 个），" +
-                            $"实际修改 {touchedChests} 个箱子，新增物品 {addedTotal} 件。");
+            Mod.Logger.Info(Language.GetTextValue(
+                "Mods.LLL.Logs.ChestComplete",
+                chestCount, pools.Count, skippedGroups, touchedChests, addedTotal));
             return addedTotal;
         }
 

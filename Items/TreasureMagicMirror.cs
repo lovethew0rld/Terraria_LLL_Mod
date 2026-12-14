@@ -41,19 +41,38 @@ namespace LLL.Items
         {
             if (player.altFunctionUse == 2)
             {
-                int currentPrefix = Item.prefix;
-                bool isFavorited = Item.favorited;
-                Item.SetDefaults(ModContent.ItemType<PlanteraMagicMirror>());
-                Item.Prefix(currentPrefix);
-                Item.favorited = isFavorited;
+                if (!IsPlanteraSwitchUnlocked)
+                {
+                    return false;
+                }
+
+                SwitchToPlantera();
                 Terraria.Audio.SoundEngine.PlaySound(SoundID.Grab);
                 return false;
             }
             return true;
         }
 
-        public override bool CanRightClick() => true;
+        public override bool CanRightClick() => IsPlanteraSwitchUnlocked;
         public override void RightClick(Player player)
+        {
+            if (!IsPlanteraSwitchUnlocked)
+            {
+                return;
+            }
+
+            SwitchToPlantera();
+        }
+
+        /// <summary>
+        /// “宝物魔镜 → 花之魔镜”的右键切换是否已解锁：
+        /// 原版世界在机械三王全部被击败后才会开始生成世纪之花花苞。
+        /// </summary>
+        private static bool IsPlanteraSwitchUnlocked =>
+            NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3;
+
+        /// <summary>把当前物品原地换成花之魔镜，保留词条与收藏状态。</summary>
+        private void SwitchToPlantera()
         {
             int currentPrefix = Item.prefix;
             bool isFavorited = Item.favorited;
@@ -187,6 +206,18 @@ namespace LLL.Items
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
             if (Main.gameMenu) return;
+
+            // 右键切换的说明：未解锁时只显示灰色的解锁条件，解锁后显示正常的切换提示。
+            string switchText = Language.GetTextValue(IsPlanteraSwitchUnlocked
+                ? "Mods.LLL.Items.TreasureMagicMirror.SwitchUnlocked"
+                : "Mods.LLL.Items.TreasureMagicMirror.SwitchLocked");
+
+            TooltipLine switchLine = new TooltipLine(Mod, "PlanteraSwitch", switchText);
+            if (!IsPlanteraSwitchUnlocked)
+            {
+                switchLine.OverrideColor = Color.Gray;
+            }
+            tooltips.Add(switchLine);
 
             // 🚀 性能优化：每隔60帧（1秒）更新一次缓存
             //    60帧是性能和实时性的良好平衡点。
