@@ -274,11 +274,15 @@ namespace LLL
         // ═══════════════════════════════════════════════════════════════
         // 🌠 星轨导引：蓄能与射弹变向
         // ═══════════════════════════════════════════════════════════════
-        // 规则（与设计稿一致）：
+        // 规则：
         //   - 每 60 帧 +1 发蓄能，上限由 LLLConfig.HomingMaxCharges 控制；死亡不清空。
-        //   - 每 30 帧扫描一次：只考虑离玩家 20~100 格、远程/魔法伤害、且与 200 格内
-        //     敌怪视线通畅的射弹；消耗 1 发，把它的速度方向一次性指向离玩家最近的敌怪。
-        //   - 同一发射弹只吃一次变向；变向后不再追踪，目标死了也不管。
+        //   - 每帧扫描（和原版鸟妖护身符一样，不再每 30 帧才看一次）：只考虑离玩家
+        //     25~75 格、远程/魔法伤害、且 100 格内有视线通畅敌怪的射弹；消耗 1 发蓄能，
+        //     先把它对准离它最近的可见敌怪，再由 HomingProjectileTag.PostAI 每帧持续追踪
+        //     最多 300 帧（5 秒）：期间像鸟妖护身符一样不断重选最近目标、慢速补速到 12。
+        //   - 只变向「本地玩家自己放出来的」射弹：城镇 NPC / 友好 NPC 的弹幕同样是
+        //     friendly = true、owner = 本地玩家（原版就是这么刷的），但绝不能替 NPC 改向。
+        //   - 同一发射弹只吃一次蓄能；命中或追踪时间结束后恢复普通弹道。
         //   - 召唤物/哨兵弹幕、鞭子、速度接近 0 的弹幕（持续激光等）一律排除。
 
         /// <summary>当前储存的星轨蓄能（发）。</summary>
@@ -301,10 +305,9 @@ namespace LLL
         };
 
         private const int HomingChargeInterval = 60;    // 每 60 帧 +1 发
-        private const int HomingScanInterval = 30;      // 每 30 帧扫描一次
-        private const float HomingMinDistance = 20f * 16f;
-        private const float HomingMaxDistance = 100f * 16f;
-        private const float HomingEnemyRange = 200f * 16f;
+        private const float HomingMinDistance = 25f * 16f;   // 原版鸟妖护身符：距玩家至少 25 格
+        private const float HomingMaxDistance = 75f * 16f;   // 原版鸟妖护身符：距玩家最多 75 格
+        private const float HomingEnemyRange = HomingProjectileTag.HomingSearchRange; // 目标搜索半径：100 格
 
         private void UpdateHoming(LLLConfig config)
         {
@@ -314,12 +317,18 @@ namespace LLL
                 return;
             }
 
+            // 变向是“在本机把射弹速度掰过来”的行为，只在本地玩家自己的实例上做：
+            // 否则多人游戏里会连其他玩家的射弹一起改向（只在本机生效，纯粹是脱同步）。
+            if (Player.whoAmI != Main.myPlayer) return;
+
             if (Player.dead) return;
 
             if (Main.GameUpdateCount % HomingChargeInterval == 0 && HomingCharges < config.HomingMaxCharges)
                 HomingCharges++;
 
-            if (Main.GameUpdateCount % HomingScanInterval == 0 && HomingCharges > 0)
+            // 原版鸟妖护身符每帧都会检查；之前每 30 帧才扫一次，弹幕常在等待期间就飞出
+            // 可转向窗口或已经掠过目标，这是“打不准”的原因之一。
+            if (HomingCharges > 0)
                 TryRedirectProjectile();
         }
 
@@ -330,25 +339,31 @@ namespace LLL
                 id < 0 || id >= Main.maxProjectiles || !Main.projectile[id].active);
 
             Projectile best = null;
-            NPC bestTarget = null;
+            int bestTargetIndex = -1;
             float bestDistance = float.MaxValue;
 
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile projectile = Main.projectile[i];
-                if (!projectile.active || !projectile.friendly) continue;
+                if (!projectile.active || !projectile.friendly || projectile.hostile) continue;
                 if (projectile.owner != Player.whoAmI) continue;
+                // 原版城镇 NPC 开火时 friendly = true、owner = Main.myPlayer，
+                // 只能靠 npcProj（“由友好城镇 NPC 生成”）这一个标记认出来。
+                if (projectile.npcProj) continue;
                 if (RedirectedProjectiles.Contains(i)) continue;
                 if (ExcludedProjectiles.Contains(projectile.type)) continue;
                 if (projectile.IsMinionOrSentryRelated) continue;
                 if (ProjectileID.Sets.IsAWhip[projectile.type]) continue;
+
+                // 生成来源兜底：NPC（含模组友好 NPC）放的弹幕、以及属于别的玩家的弹幕一律不参与。
+                // 模组的友好 NPC 未必会设 npcProj，所以这里再按 OnSpawn 记录下来的来源判一次。
+                HomingProjectileTag tag = projectile.GetGlobalProjectile<HomingProjectileTag>();
+                if (tag.SpawnedByNpc) continue;
+                if (tag.OwnerPlayer >= 0 && tag.OwnerPlayer != Player.whoAmI) continue;
+
                 bool rangedOrMagic = projectile.CountsAsClass(DamageClass.Ranged)
-                    || projectile.CountsAsClass(DamageClass.Magic);
-                if (!rangedOrMagic &&
-                    projectile.TryGetGlobalProjectile<HomingProjectileTag>(out var tag))
-                {
-                    rangedOrMagic = tag.RangedOrMagic;
-                }
+                    || projectile.CountsAsClass(DamageClass.Magic)
+                    || tag.RangedOrMagic;
                 if (!rangedOrMagic) continue;
                 if (projectile.velocity.LengthSquared() < 1f) continue;
 
@@ -356,22 +371,29 @@ namespace LLL
                 if (distance < HomingMinDistance || distance > HomingMaxDistance) continue;
                 if (distance >= bestDistance) continue;
 
-                NPC target = FindVisibleTarget(projectile);
-                if (target == null) continue;
+                // 和原版鸟妖护身符同一个查找：离这发弹幕最近、100 格内、视线通畅、
+                // 尚未处于命中免疫期的敌怪（按弹幕位置而不是玩家位置取最近）。
+                int targetIndex = projectile.FindTargetWithLineOfSight(HomingEnemyRange);
+                if (targetIndex < 0) continue;
 
                 best = projectile;
-                bestTarget = target;
+                bestTargetIndex = targetIndex;
                 bestDistance = distance;
             }
 
-            if (best == null || bestTarget == null) return;
+            if (best == null || bestTargetIndex < 0) return;
 
-            // 一次性转向：保留原速度大小，只改方向。
+            // 先对准目标（保留原速度大小，只改方向）；
+            // 之后的每帧追踪交给 HomingProjectileTag.PostAI。
             float speed = best.velocity.Length();
-            Vector2 direction = (bestTarget.Center - best.Center)
+            Vector2 direction = (Main.npc[bestTargetIndex].Center - best.Center)
                 .SafeNormalize(best.velocity.SafeNormalize(Vector2.UnitX));
             best.velocity = direction * speed;
             best.netUpdate = true;
+
+            HomingProjectileTag bestTag = best.GetGlobalProjectile<HomingProjectileTag>();
+            bestTag.HomingActive = true;
+            bestTag.HomingTicksLeft = HomingProjectileTag.HomingDurationTicks;
 
             RedirectedProjectiles.Add(best.whoAmI);
             HomingCharges--;
@@ -382,29 +404,6 @@ namespace LLL
                 Dust.NewDust(best.position, best.width, best.height,
                     DustID.GoldCoin, 0f, 0f, 0, default(Color), 1.2f);
             }
-        }
-
-        /// <summary>找离玩家最近、且从这枚射弹看过去视线通畅的敌怪。</summary>
-        private NPC FindVisibleTarget(Projectile projectile)
-        {
-            NPC result = null;
-            float bestDistance = HomingEnemyRange;
-
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC npc = Main.npc[i];
-                if (!npc.active || npc.friendly) continue;
-                if (!npc.CanBeChasedBy(projectile)) continue;
-
-                float distance = Vector2.Distance(npc.Center, Player.Center);
-                if (distance > bestDistance) continue;
-                if (!Collision.CanHitLine(projectile.Center, 1, 1, npc.Center, 1, 1)) continue;
-
-                result = npc;
-                bestDistance = distance;
-            }
-
-            return result;
         }
 
         // ═══════════════════════════════════════════════════════════════

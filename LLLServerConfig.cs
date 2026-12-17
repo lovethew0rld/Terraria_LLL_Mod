@@ -212,6 +212,14 @@ namespace LLL
         public bool EnableDungeonGift;
 
         /// <summary>
+        /// 是否在新世界生成时把“独立埋藏宝箱”（CaveChestCount）和“地狱宝箱”（UnderworldChestCount）的数量翻倍。
+        /// 只加宝箱，不改地下小屋/沙漠额外小屋数量；只影响新建世界。默认启用。
+        /// 在世界生成时读取，改动后无需重载模组即可在下一个新世界生效。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableBuriedChestBoost;
+
+        /// <summary>
         /// 是否启用“破裂地牢砖 100% 连锁破坏”：破坏任意一块破裂砖会自动破坏相连的所有破裂砖。默认启用。
         /// </summary>
         [DefaultValue(true)]
@@ -233,22 +241,6 @@ namespace LLL
         /// </summary>
         [DefaultValue(false)]
         public bool ForceHalloween;
-
-        // ==================== 额外宝箱物品 ====================
-        [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.ChestItemChain")]
-
-        /// <summary>
-        /// 是否在生成世界时为某些宝箱额外添加物品（只影响新世界）。
-        /// 分组按“箱子图格类型+样式 + 环境 + 深度带”，参与物品为“第一格物品 + 所有可装备”。默认禁用。
-        /// </summary>
-        [DefaultValue(false)]
-        public bool EnableChestItemChain;
-
-        /// <summary>
-        /// 是否在模组日志里输出“额外宝箱物品”的分组与生成明细（排错用）。默认禁用。
-        /// </summary>
-        [DefaultValue(false)]
-        public bool EnableChestItemChainDebugLog;
 
         // ==================== 监狱建造器设置 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.PrisonBuilder")]

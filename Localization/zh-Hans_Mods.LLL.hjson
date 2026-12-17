@@ -92,8 +92,8 @@ Configs: {
 			Tooltip:
 				'''
 				每秒蓄能 1 发，最多 3 发（上限可调）。
-				消耗 1 发，让一枚离玩家 20~100 格、远程/魔法伤害、
-				且与 200 格内敌怪视线通畅的射弹，朝离玩家最近的敌怪变向一次。
+				消耗 1 发，让一枚离玩家 25~75 格、远程/魔法伤害的射弹，
+				朝离它最近、100 格内有视线的敌怪转向，并在 5 秒内持续追踪。
 				'''
 		}
 
@@ -217,7 +217,6 @@ Configs: {
 			VisualEffects: 物品描述文本的特效
 			InventoryFire: 万剑齐发
 			WorldGen: 世界相关设置
-			ChestItemChain: 额外宝箱物品
 			EasterEggs: 彩蛋设置
 			DeveloperTesting: 显示敌怪血量
 			Fishing: 额外钓鱼线
@@ -348,6 +347,11 @@ Configs: {
 			Tooltip: 开启后，创建世界时会在地牢入口创建一个上锁金箱，里面包含一些武器。
 		}
 
+		EnableBuriedChestBoost: {
+			Label: 生成更多宝箱
+			Tooltip: 启用后创建新世界会生成更多宝箱。
+		}
+
 		ShowHaloVisual: {
 			Label: 启用彩蛋
 			Tooltip: 发散伤害1-2的彩虹粒子攻击敌人，被攻击的非BOSS敌人最大生命减半。默认关闭。
@@ -381,21 +385,6 @@ Configs: {
 		RestrictMaterialsToPreHardmode: {
 			Label: 限制使用肉后的材料建造
 			Tooltip: 启用会限制随机性，不使用肉后材料
-		}
-
-		EnableChestItemChain: {
-			Label: 启用额外宝箱物品
-			Tooltip: 开启后，创建新世界时会为宝箱额外添加物品。只影响新生成的世界。
-		}
-
-		EnableChestItemChainDebugLog: {
-			Label: 额外宝箱物品调试日志
-			Tooltip:
-				'''
-				开启后，会在模组日志里输出每个分组的物品池、以及每个箱子实际额外生成的物品（含名称、ID、坐标与分组键）。
-				用于排查“某种物品扩散到了不该出现的箱子”这类问题。
-				建议只在新建世界排查时开启。
-				'''
 		}
 
 		ForceChristmas: {
@@ -519,13 +508,6 @@ Logs: {
 	AllLootProcessedWithBoss: "[全部掉落] 已处理 {0} 种敌怪、{1} 条掉落规则的概率（包含 Boss）。"
 	AllLootProcessedWithoutBoss: "[全部掉落] 已处理 {0} 种敌怪、{1} 条掉落规则的概率（不含 Boss）。"
 	BossProgress: "[宇宙增幅] Boss 进度：{0}/{1} 个不同 Boss（本次记录类型 {2}，已解锁效果 [{3}]）"
-	ChestWorldChanged: "[宝箱额外物品] 世界已切换（{0} → {1}），放弃本次待处理任务。"
-	ChestSaveFailed: "[宝箱额外物品] 世界保存失败（物品已加入内存，会在下次自动存档时落盘）：{0}"
-	ChestApplyFailed: "[宝箱额外物品] 执行失败：{0}"
-	ChestSkipGroup: "[宝箱额外物品] 跳过分组 {0}：池中只有 {1} 件物品"
-	ChestGroupPool: "[宝箱额外物品] 分组 {0}：池({1})=[{2}]"
-	ChestGenerated: "[宝箱额外物品] 箱子#{0} ({1},{2}) {3} 额外生成 {4} 件：[{5}]"
-	ChestComplete: "[宝箱额外物品] 完成：可处理箱子 {0} 个，分组 {1} 个（跳过池<2 的 {2} 个），实际修改 {3} 个箱子，新增物品 {4} 件。"
 	PrefixRegistryLoaded: "[额外战利品] 已读取到 {0} 个修饰语（原版 + 所有模组），随机时会从这件物品的合法修饰语里取。"
 }
 

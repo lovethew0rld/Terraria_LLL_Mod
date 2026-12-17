@@ -603,26 +603,30 @@ namespace LLL.Systems
                 .Register();
 
             // ─── 镜子合成 ────────────────────────────────────────────
-            Recipe.Create(ItemID.MagicMirror)
-                .AddRecipeGroup("IronBar", 10)
-                .AddRecipeGroup("SilverBar", 5)
-                .AddIngredient(ItemID.Glass, 15)
-                .AddTile(TileID.Anvils)
-                .DisableDecraft()
-                .Register();
-
+            // 魔镜原版已有配方，这里不再重复添加；只补充冰雪魔镜的合成方式（冰雪机）。
             Recipe.Create(ItemID.IceMirror)
-                .AddIngredient(ItemID.IceBlock, 15)
-                .AddIngredient(ItemID.SnowBlock, 15)
-                .AddIngredient(ItemID.Glass, 15)
-                .AddTile(TileID.Anvils)
-                .DisableDecraft()
-                .Register();
-
-            Recipe.Create(ItemID.IceMirror)
+                .AddIngredient(ItemID.SnowBlock, 5)
                 .AddIngredient(ItemID.IceBlock, 5)
                 .AddIngredient(ItemID.MagicMirror, 1)
-                .AddTile(TileID.Anvils)
+                .AddTile(TileID.IceMachine)
+                .DisableDecraft()
+                .Register();
+
+            Recipe.Create(ItemID.IceMirror)
+                .AddIngredient(ItemID.SnowBlock, 5)
+                .AddIngredient(ItemID.IceBlock, 5)
+                .AddIngredient(ItemID.GoldBar, 8)
+                .AddIngredient(ItemID.Diamond, 3)
+                .AddTile(TileID.IceMachine)
+                .DisableDecraft()
+                .Register();
+
+            Recipe.Create(ItemID.IceMirror)
+                .AddIngredient(ItemID.SnowBlock, 5)
+                .AddIngredient(ItemID.IceBlock, 5)
+                .AddIngredient(ItemID.PlatinumBar, 8)
+                .AddIngredient(ItemID.Diamond, 3)
+                .AddTile(TileID.IceMachine)
                 .DisableDecraft()
                 .Register();
 
