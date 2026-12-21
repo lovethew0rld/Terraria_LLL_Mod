@@ -61,10 +61,10 @@ namespace LLL
         public bool EnableHomingRedirect;
 
         /// <summary>
-        /// 「星轨导引」的蓄能上限（发）。默认 3。
+        /// 「星轨导引」的蓄能上限（发）。默认 2。
         /// </summary>
         [Range(1, 5)]
-        [DefaultValue(3)]
+        [DefaultValue(2)]
         public int HomingMaxCharges;
 
         /// <summary>
@@ -188,20 +188,5 @@ namespace LLL
         /// </summary>
         [DefaultValue(true)]
         public bool EnableMagnetKey;
-
-        [Header("$Mods.LLL.Configs.LLLConfig.Headers.Display")]
-
-        /// <summary>
-        /// 是否在召唤法杖的物品说明、以及召唤物 buff 的描述里，显示「当前数量 / 栏位上限」。
-        /// 默认启用；关闭后这两个地方都不再显示这一行。
-        /// </summary>
-        [DefaultValue(true)]
-        public bool ShowMinionCount;
-
-        /// <summary>
-        /// 是否给宇宙增幅 Buff 的名称和描述使用斜向彩虹渐变。默认启用。
-        /// </summary>
-        [DefaultValue(true)]
-        public bool EnableRainbowBuffText;
     }
 }

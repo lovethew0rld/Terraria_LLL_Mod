@@ -12,13 +12,13 @@ namespace LLL.Items
     ///
     /// 分子是**这件武器**召唤出来的数量；括号里是**全局**剩余空位（所有召唤物共用同一批栏位）。
     /// 判定是“这件武器的 shoot 是不是召唤物弹幕”，所以**其它模组加的召唤武器也自动生效**。
-    /// 由 LLLConfig.ShowMinionCount 控制开关。
+    /// 由 LLLServerConfig.ShowMinionCount 控制开关。
     /// </summary>
     public class MinionCountGlobalItem : GlobalItem
     {
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
-            if (!ModContent.GetInstance<LLLConfig>().ShowMinionCount) return;
+            if (!ModContent.GetInstance<LLLServerConfig>().ShowMinionCount) return;
             if (!MinionUsage.IsSummonStaff(item, out bool sentry)) return;
 
             Player player = Main.LocalPlayer;

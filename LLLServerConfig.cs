@@ -172,7 +172,7 @@ namespace LLL
         [DefaultValue(false)]
         public bool EnableUnlockShopConditions;
 
-        // ==================== 视觉特效 ====================
+        // ==================== 文本特效 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.VisualEffects")]
 
         /// <summary>
@@ -186,6 +186,40 @@ namespace LLL
         /// </summary>
         [DefaultValue(true)]
         public bool EnableCoolItemName;
+
+        /// <summary>
+        /// 是否在召唤法杖的物品说明、以及召唤物 buff 的描述里，显示「当前数量 / 栏位上限」。
+        /// 默认启用；关闭后这两个地方都不再显示这一行。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool ShowMinionCount;
+
+        /// <summary>
+        /// 是否给宇宙增幅 Buff 的名称和描述使用斜向彩虹渐变。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableRainbowBuffText;
+
+        /// <summary>
+        /// 是否给 LLL 的模组配置页里的普通文字使用流动的彩虹渐变。
+        /// 红色“需要重载”等带语义颜色的警告、错误提示保持原色。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableRainbowConfigText;
+
+        /// <summary>
+        /// 是否在“额外最大生命值”加成启用、且已吃满 15 个生命水晶和 20 个生命果后，
+        /// 让当前有生命填充的心形 / 血条显示彩虹炫光。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableRainbowLifeGlow;
+
+        /// <summary>
+        /// 是否在“额外最大魔力值”加成启用、且已吃满 9 个魔力水晶后，
+        /// 让当前有魔力填充的星星 / 魔力条显示彩虹炫光。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableRainbowManaGlow;
 
         // ==================== 背包火力全开（万剑齐发） ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.InventoryFire")]
@@ -320,9 +354,9 @@ namespace LLL
 
         /// <summary>
         /// 饰品词条同步总开关。默认禁用。
-        /// 开启后，点击任意功能饰品栏（原版 armor[3..9] 或模组额外栏）右上角的小眼睛，
-        /// 就把该格饰品的词条覆盖到其余所有饰品栏与装饰栏。
-        /// 完全手动触发：每 30 帧对比一次可见性快照；一次多格变化、来源为空或素饰品时跳过。
+        /// 开启后，把任意功能饰品栏（原版 armor[3..9] 或模组额外栏）右上角的小眼睛
+        /// 从关闭切换为开启（隐藏 → 显示）时，就把该格饰品的词条覆盖到其余所有饰品栏与装饰栏。
+        /// 关闭小眼睛不会触发。完全手动：每 10 帧对比一次可见性快照；一次多格变化、来源为空或素饰品时跳过。
         /// </summary>
         [DefaultValue(false)]
         public bool EnableAutoReforge;

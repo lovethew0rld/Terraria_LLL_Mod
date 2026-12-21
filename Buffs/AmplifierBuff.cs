@@ -55,6 +55,7 @@ namespace LLL.Buffs
         {
             // 获取配置和当前玩家（LocalPlayer 在 ModBuff 中可用）
             var config = ModContent.GetInstance<LLLConfig>();
+            var serverConfig = ModContent.GetInstance<LLLServerConfig>();
             var player = Main.LocalPlayer;
 
             // 计算当前阶段系数（与 CorePlayer 保持一致）
@@ -155,7 +156,7 @@ namespace LLL.Buffs
             }
 
             // 将构建好的文本赋值给 tip 参数
-            if (config.EnableRainbowBuffText)
+            if (serverConfig.EnableRainbowBuffText)
             {
                 // 先剥掉本地化文本里的固定颜色标签，再统一铺一层斜向彩虹渐变。
                 buffName = ApplyDiagonalRainbow(StripColorTags(buffName));

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
@@ -9,12 +10,24 @@ using Terraria.Localization;
 namespace LLL.Items
 {
     /// <summary>
-    /// 花之魔镜：传送至随机的世纪之花苞位置。
-    /// 右键可切换回宝物魔镜（形态切换）。
+    /// 花之水晶：传送至随机的世纪之花苞位置。
+    /// 右键可切换回宝物水晶（形态切换）。
     /// 带缓存优化，避免每帧扫描全图。
     /// </summary>
     public class PlanteraMagicMirror : ModItem
     {
+        // ═══════════════════════════════════════════════════════════════
+        // 🎞️ 精灵动画（贴图为 64×64 单帧、竖直排列共 16 帧）
+        // ═══════════════════════════════════════════════════════════════
+        private const int AnimationFrameCount = 16;   // 贴图高度 1024 ÷ 单帧高度 64
+        private const int AnimationTicksPerFrame = 8; // 每帧 8 刻（60 刻/秒，约 7.5 帧/秒，一轮约 2.13 秒）
+
+        public override void SetStaticDefaults()
+        {
+            Main.RegisterItemAnimation(Type, new DrawAnimationVertical(AnimationTicksPerFrame, AnimationFrameCount));
+            ItemID.Sets.AnimatesAsSoul[Type] = true; // 掉落在世界中时也播放动画
+        }
+
         // ═══════════════════════════════════════════════════════════════
         // 📦 缓存变量（性能优化）
         // ═══════════════════════════════════════════════════════════════
@@ -27,8 +40,8 @@ namespace LLL.Items
         // ═══════════════════════════════════════════════════════════════
         public override void SetDefaults()
         {
-            Item.width = 32;
-            Item.height = 32;
+            Item.width = 64;
+            Item.height = 64;
             Item.maxStack = 1;
             Item.consumable = false;
             Item.useTime = 30;          // 使用时间0.5秒（30帧）
@@ -40,7 +53,27 @@ namespace LLL.Items
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // 🔄 形态切换（右键切换为宝物魔镜）
+        // ✋ 手持显示缩放与位置（只影响角色使用物品时手里的贴图）
+        // ═══════════════════════════════════════════════════════════════
+        private const float HeldItemScale = 0.75f; // 花之水晶轮廓较窄，缩放后与宝物水晶的视觉大小接近
+        private const float HeldOffsetX = 23f;     // 面向右时朝角色方向回移的像素数
+        private const float HeldOffsetY = -4f;     // 正常重力时的纵向偏移（负值向上）
+
+        public override void ModifyItemScale(Player player, ref float scale)
+        {
+            scale *= HeldItemScale;
+        }
+
+        // 原版 HoldUp 按整张 64×64 图框定位，缩小后透明边缘会让水晶悬在角色外侧；
+        // 把物品位置朝角色回移并略微上移，让水晶贴到举起的手边（左右朝向与重力翻转均适配）。
+        public override void UseStyle(Player player, Rectangle heldItemFrame)
+        {
+            player.itemLocation.X -= player.direction * HeldOffsetX;
+            player.itemLocation.Y += player.gravDir * HeldOffsetY;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 🔄 形态切换（右键切换为宝物水晶）
         // ═══════════════════════════════════════════════════════════════
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)

@@ -13,21 +13,22 @@ namespace LLL.Players
     /// 饰品词条同步（俗称“自动重铸”）。
     ///
     /// 【它做什么】
-    /// 点击任意一个功能饰品栏右上角的“小眼睛”（可见性开关），
+    /// 把任意一个功能饰品栏右上角的“小眼睛”从关闭切换为开启（隐藏 → 显示），
     /// 就把该格饰品的词条（Item.prefix）覆盖到其余所有饰品栏与装饰栏：
     ///   · 原版 7 个饰品栏（armor[3..9]）与 7 个装饰栏（armor[13..19]）
     ///   · 其它模组注册的额外饰品栏（ModAccessorySlot 的 FunctionalItem / VanityItem）
     ///
     /// 【什么时候触发】
-    /// 只由“小眼睛”触发，完全手动：
-    ///   · 原版：Player.hideVisibleAccessory[3..9] 发生变化
-    ///   · 模组额外栏：ModAccessorySlot.HideVisuals 发生变化
-    /// 每 30 帧对比一次快照；一次只处理“恰好一格变化”的情况，
-    /// 多格同时变化（切换 Loadout、其它模组批量改可见性）直接忽略。
+    /// 只在“小眼睛”由关变开时触发，完全手动：
+    ///   · 原版：Player.hideVisibleAccessory[3..9] 从 true(隐藏) 变为 false(显示)
+    ///   · 模组额外栏：ModAccessorySlot.HideVisuals 从 true(隐藏) 变为 false(显示)
+    /// 每 10 帧对比一次快照；一次只处理“恰好一格变化且是开启小眼睛”的情况，
+    /// 关闭小眼睛、多格同时变化（切换 Loadout、其它模组批量改可见性）直接忽略。
     ///
     /// 【什么时候什么都不做】
     ///   · 总开关关闭
     ///   · 来源格为空 / 不是饰品 / 词条为 0（素饰品）
+    ///   · 把已经开启的小眼睛关闭（显示 → 隐藏）
     ///   · 一次检查里多格同时变化
     ///   · 进世界 / 刚打开开关：只建立快照，不自动同步
     ///
@@ -48,7 +49,7 @@ namespace LLL.Players
         private const int FirstVanitySlot = 13;
         private const int VanillaSlotCount = 7;
 
-        /// <summary>每 30 帧检查一次可见性快照（0.1667 秒）。</summary>
+        /// <summary>每 10 帧检查一次可见性快照（约 0.1667 秒）。</summary>
         private const int DetectionInterval = 10;
 
         /// <summary>上一帧的可见性快照（原版 armor 索引）。</summary>
@@ -92,7 +93,7 @@ namespace LLL.Players
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // ⚙️ 每 30 帧：对比可见性快照，找出被点击的那一格
+        // ⚙️ 每 10 帧：对比可见性快照，找出被开启小眼睛的那一格
         // ═══════════════════════════════════════════════════════════════
 
         public override void PostUpdateEquips()
@@ -120,8 +121,10 @@ namespace LLL.Players
             int changedVanillaSlot = -1;
             ModAccessorySlot changedModSlot = null;
             int changeCount = 0;
+            bool turnedEyeOn = false;
 
             // ─── 原版饰品栏的“小眼睛” ───
+            // hideVisibleAccessory[i]：true = 隐藏（小眼睛关闭），false = 显示（小眼睛开启）。
             bool[] hide = Player.hideVisibleAccessory;
             for (int i = FirstAccessorySlot; i < FirstAccessorySlot + VanillaSlotCount; i++)
             {
@@ -129,10 +132,12 @@ namespace LLL.Players
                 if (hide[i] == _lastHideVisible[i]) continue;
 
                 changedVanillaSlot = i;
+                turnedEyeOn = !hide[i]; // 只有 隐藏(true) → 显示(false) 才算开启小眼睛
                 changeCount++;
             }
 
             // ─── 模组额外饰品栏的“小眼睛” ───
+            // HideVisuals：true = 隐藏（小眼睛关闭），false = 显示（小眼睛开启）。
             if (ModAccessorySlot.Player == Player)
             {
                 foreach (ModAccessorySlot slot in ModContent.GetContent<ModAccessorySlot>())
@@ -142,14 +147,16 @@ namespace LLL.Players
                     if (slot.HideVisuals == last) continue;
 
                     changedModSlot = slot;
+                    turnedEyeOn = !slot.HideVisuals; // 同上，只认 隐藏 → 显示
                     changeCount++;
                 }
             }
 
             CaptureSnapshot();
 
-            // 只认“恰好一格变化”；多格同时变化视为异常 / 套装切换，忽略。
-            if (changeCount != 1) return;
+            // 只认“恰好一格变化，且是把小眼睛从关闭切换为开启”；
+            // 关闭小眼睛、多格同时变化（异常 / 套装切换）一律忽略。
+            if (changeCount != 1 || !turnedEyeOn) return;
 
             Item source = changedVanillaSlot >= 0
                 ? Player.armor[changedVanillaSlot]

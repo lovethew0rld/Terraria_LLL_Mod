@@ -10,30 +10,31 @@ Items: {
 	}
 
 	TreasureMagicMirror: {
-		DisplayName: 宝物魔镜
+		DisplayName: 宝物水晶
 		Tooltip:
 			'''
 			传送到随机宝箱位置
-			世界剩余有效宝箱总数：{0}
+			当前可传送的宝箱总数：{0}
 			[c/FFD700:宝藏在召唤！！！]
 			[c/FF0000:警告：传送位置可能不安全]
 			'''
 		NoChestsFound: 地图中似乎已经没有未开启的宝箱了！
-		ChestListHeader: --- 剩余宝箱分布 ---
+		NoAvailableChestsFound: 当前没有可传送的宝箱！
+		ChestListHeader: --- 可传送宝箱分布 ---
 		UnknownChest: 未知宝箱
-		SwitchUnlocked: 右键切换为花之魔镜
-		SwitchLocked: 击败机械三王后，可以右键切换为花之魔镜
+		SwitchUnlocked: 右键切换为花之水晶
+		SwitchLocked: 击败机械三王后，可以右键切换为花之水晶
 	}
 
 	PlanteraMagicMirror: {
-		DisplayName: 花之魔镜
+		DisplayName: 花之水晶
 		Tooltip:
 			'''
 			传送到随机的世纪之花花苞位置
 			世界剩余花苞总数：{0}
 			[c/FF69B4:丛林在躁动...]
 			[c/FF0000:警告：请准备好战斗场所！]
-			右键切换为宝物魔镜
+			右键切换为宝物水晶
 			'''
 		NoBulbsFound: 丛林里似乎还没有长出世纪之花花苞！
 	}
@@ -59,7 +60,6 @@ Configs: {
 			SpecialEffects: 特殊效果
 			Utility: 通用属性
 			Progression: 阶段限制
-			Display: 界面显示
 		}
 
 		BonusCritChance: {
@@ -91,7 +91,7 @@ Configs: {
 			Label: 星轨导引（射弹变向）
 			Tooltip:
 				'''
-				每秒蓄能 1 发，最多 3 发（上限可调）。
+				每秒蓄能 1 发，默认最多存 2 发（上限可调）。
 				消耗 1 发，让一枚离玩家 25~75 格、远程/魔法伤害的射弹，
 				朝离它最近、100 格内有视线的敌怪转向，并在 5 秒内持续追踪。
 				'''
@@ -99,7 +99,7 @@ Configs: {
 
 		HomingMaxCharges: {
 			Label: 星轨蓄能上限
-			Tooltip: 最多能存几发变向。默认值为 3。
+			Tooltip: 最多能存几发变向。默认值为 2。
 		}
 
 		EnableWhipDebuff: {
@@ -194,16 +194,6 @@ Configs: {
 			Label: 启用传送掉落物快捷功能
 			Tooltip: 开启后，按下Z键（可改）将全图掉落物传送到玩家身边
 		}
-
-		ShowMinionCount: {
-			Label: 显示召唤物数量
-			Tooltip: 在召唤法杖的物品说明与召唤物状态栏描述里，显示「当前数量/栏位上限」，例如 3/15
-		}
-
-		EnableRainbowBuffText: {
-			Label: 宇宙增幅彩虹描述
-			Tooltip: 是否给宇宙增幅 Buff 的名称和描述使用斜向、缓慢流动的彩虹渐变。默认启用。
-		}
 	}
 
 	LLLServerConfig: {
@@ -214,7 +204,7 @@ Configs: {
 			ImmunityFrames: 无敌帧设置
 			ContainerEquip: 容器装备生效设置
 			ShopUnlock: npc商店解锁
-			VisualEffects: 物品描述文本的特效
+			VisualEffects: 文本特效
 			InventoryFire: 万剑齐发
 			WorldGen: 世界相关设置
 			EasterEggs: 彩蛋设置
@@ -332,6 +322,43 @@ Configs: {
 			Tooltip: 物品名字特效开关。默认开
 		}
 
+		ShowMinionCount: {
+			Label: 显示召唤物数量
+			Tooltip: 在召唤法杖的物品说明与召唤物状态栏描述里，显示「当前数量/栏位上限」，例如 3/15
+		}
+
+		EnableRainbowBuffText: {
+			Label: 宇宙增幅彩虹描述
+			Tooltip: 是否给宇宙增幅 Buff 的名称和描述使用斜向、缓慢流动的彩虹渐变。默认启用。
+		}
+
+		EnableRainbowConfigText: {
+			Label: 配置界面彩虹文字
+			Tooltip:
+				'''
+				是否给 LLL 的模组配置页里的普通文字加上缓慢流动的彩虹渐变。
+				红色“需要重载”等警告、错误提示保持原色。默认启用。
+				'''
+		}
+
+		EnableRainbowLifeGlow: {
+			Label: 生命彩虹炫光
+			Tooltip:
+				'''
+				启用了“额外最大生命值”加成后，吃满 15 个生命水晶和 20 个生命果，
+				当前有生命填充的心形 / 血条会呈现流动的彩虹渐变与表面扫光。默认启用。
+				'''
+		}
+
+		EnableRainbowManaGlow: {
+			Label: 魔力彩虹炫光
+			Tooltip:
+				'''
+				启用了“额外最大魔力值”加成后，吃满 9 个魔力水晶，
+				当前有魔力填充的魔力星 / 魔力条会呈现流动的彩虹渐变与表面扫光。默认启用。
+				'''
+		}
+
 		InventoryFireConsumeAmmo: {
 			Tooltip: 远程武器消耗弹药。默认开启。
 			Label: 远程武器消耗弹药。
@@ -401,8 +428,8 @@ Configs: {
 			Label: 启用饰品词条同步
 			Tooltip:
 				'''
-				开启后，点击任意功能饰品栏右上角的小眼睛，就把该格饰品的词条同步到其它饰品栏与装饰栏。
-				完全手动触发；关闭后点击眼睛不会同步。
+				开启后，把任意功能饰品栏右上角的小眼睛从关闭切换为开启（隐藏 → 显示）时，就把该格饰品的词条同步到其它饰品栏与装饰栏。
+				关闭小眼睛不会同步；总开关关闭时也不会同步，完全手动触发。
 				来源格为空、或饰品没有词条时跳过，不会洗掉其他饰品已有的词条。默认禁用。
 				'''
 		}

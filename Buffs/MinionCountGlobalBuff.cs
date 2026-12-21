@@ -10,13 +10,13 @@ namespace LLL.Buffs
     ///     当前 4/15（剩余 7 格）
     ///
     /// 这里是从 buff 反查：统计玩家身上“带这个 buff 的召唤物/哨兵”有几只，
-    /// 所以原版与模组的召唤 buff 都能自动支持。由 LLLConfig.ShowMinionCount 控制开关。
+    /// 所以原版与模组的召唤 buff 都能自动支持。由 LLLServerConfig.ShowMinionCount 控制开关。
     /// </summary>
     public class MinionCountGlobalBuff : GlobalBuff
     {
         public override void ModifyBuffText(int type, ref string buffName, ref string tip, ref int rare)
         {
-            if (!ModContent.GetInstance<LLLConfig>().ShowMinionCount) return;
+            if (!ModContent.GetInstance<LLLServerConfig>().ShowMinionCount) return;
 
             Player player = Main.LocalPlayer;
             int count = MinionUsage.CountByBuff(player, type, out bool sentry);
