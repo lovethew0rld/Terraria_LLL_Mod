@@ -7,7 +7,7 @@ using LLL;
 namespace LLL.Systems
 {
     /// <summary>
-    /// 鞭痕印记：召唤物/哨兵攻击“被标记”的目标时，附加一段随机减益。
+    /// 契印共鸣：召唤物/哨兵攻击“被标记”的目标时，附加一段随机减益。
     ///
     /// 【“被标记”怎么判定】
     /// 用 Player.MinionAttackTargetNPC：鞭子命中会设置它，召唤杖右键标记也会设置它。
@@ -78,7 +78,7 @@ namespace LLL.Systems
     }
 
     /// <summary>
-    /// 鞭痕印记的随机减益池。
+    /// 契印共鸣的随机减益池。
     /// 只在加载时构建一次；是否包含模组减益在触发时按配置过滤，所以改配置不需要重建。
     /// </summary>
     public class WhipDebuffPool : ModSystem

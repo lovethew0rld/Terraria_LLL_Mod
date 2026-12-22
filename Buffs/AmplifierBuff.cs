@@ -115,7 +115,7 @@ namespace LLL.Buffs
             sb.AppendLine(GetText("MaxTurrets", turrets));
             sb.AppendLine(GetText("Luck", luck));
 
-            // ─── 2. 两个布尔加成：三态显示 + Boss 解锁进度 ──────────────
+            // ─── 2. 三个布尔加成：三态显示 + Boss 解锁进度 ──────────────
             // 判定统一走本人物存档里的 CorePlayer（配置启用 + 是否已解锁）
             CorePlayer core = Main.LocalPlayer.GetModPlayer<CorePlayer>();
 
@@ -131,16 +131,22 @@ namespace LLL.Buffs
 
             if (anyEffectEnabled && !core.AllUnlocked)
             {
-                // 进度行：击败 1 / 2 个不同 Boss 逐级解锁
+                // 进度行：击败 1 / 2 / 3 个不同 Boss 逐级解锁
                 sb.AppendLine(GetText("BossProgress",
                     System.Math.Min(core.DefeatedBossCount, CorePlayer.FullUnlockBossCount),
                     CorePlayer.FullUnlockBossCount));
             }
 
-            // 星轨蓄能：只在效果启用时显示，方便玩家知道现在存了几发。
+            // 循星蓄能：只在效果启用时显示，方便玩家知道现在存了几发。
             if (core.IsEffectActive(BooleanBonusEffect.HomingRedirect))
             {
                 sb.AppendLine(GetText("HomingCharges", core.HomingCharges, config.HomingMaxCharges));
+            }
+
+            // 折镜弹射次数：只在效果启用时显示当前配置。
+            if (core.IsEffectActive(BooleanBonusEffect.FoldMirror))
+            {
+                sb.AppendLine(GetText("FoldMirrorBounces", config.FoldMirrorMaxBounces));
             }
 
             // ─── 3. 磁力拾取快捷键提示（始终显示，不由布尔加成控制） ──
@@ -196,6 +202,7 @@ namespace LLL.Buffs
             {
                 case BooleanBonusEffect.HomingRedirect: return "HomingActive";
                 case BooleanBonusEffect.WhipDebuff: return "WhipActive";
+                case BooleanBonusEffect.FoldMirror: return "FoldMirrorActive";
                 default: return "WhipActive";
             }
         }
@@ -207,6 +214,7 @@ namespace LLL.Buffs
             {
                 case BooleanBonusEffect.HomingRedirect: return "HomingLocked";
                 case BooleanBonusEffect.WhipDebuff: return "WhipLocked";
+                case BooleanBonusEffect.FoldMirror: return "FoldMirrorLocked";
                 default: return "WhipLocked";
             }
         }

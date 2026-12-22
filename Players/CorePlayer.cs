@@ -27,12 +27,13 @@ namespace LLL
         // ═══════════════════════════════════════════════════════════════
         // 规则：
         //   击败第 1 个不同 Boss → 从未解锁且已启用的效果里随机解锁 1 个
-        //   击败第 2 个不同 Boss → 全部解锁
-        // 不追究历史进度：启用模组（进世界）之前打过的 Boss 不算，完结存档也要重新打 2 个。
+        //   击败第 2 个不同 Boss → 再随机解锁 1 个
+        //   击败第 3 个不同 Boss → 全部解锁
+        // 不追究历史进度：启用模组（进世界）之前打过的 Boss 不算；累计 3 个不同 Boss 才全部解锁。
         // 检测工作由 Systems/BossProgressDetector 负责，这里只管记录与解锁。
 
         /// <summary>解锁全部效果所需的“不同 Boss”数量。</summary>
-        public const int FullUnlockBossCount = 2;
+        public const int FullUnlockBossCount = 3;
 
         private readonly HashSet<int> _defeatedBossTypes = new HashSet<int>();
         private readonly HashSet<int> _unlockedEffects = new HashSet<int>();
@@ -109,6 +110,7 @@ namespace LLL
             {
                 case BooleanBonusEffect.HomingRedirect: return config.EnableHomingRedirect;
                 case BooleanBonusEffect.WhipDebuff: return config.EnableWhipDebuff;
+                case BooleanBonusEffect.FoldMirror: return config.EnableFoldMirror;
                 default: return false;
             }
         }
@@ -255,8 +257,9 @@ namespace LLL
             Player.GetArmorPenetration(DamageClass.Generic) += (int)(config.BonusArmorPen * coeff);
 
             // ─── 特殊效果（逐个判定：配置启用 + 已解锁） ───
-            // 解锁进度存在本人物存档里（击败 1/2 个不同 Boss 逐级解锁）
-            // “鞭痕印记”由 GlobalNPC 在命中时处理，这里只维护“星轨导引”的蓄能与变向。
+            // 解锁进度存在本人物存档里（击败 1/2/3 个不同 Boss 逐级解锁）
+            // “契印共鸣”由 GlobalNPC 在命中时处理，“折镜”由 GlobalProjectile 在撞块时处理，
+            // 这里只维护“循星”的蓄能与变向。
             UpdateHoming(config);
 
             // ─── 其他防御 / 资源加成 ───
@@ -272,20 +275,20 @@ namespace LLL
         }
 
         // ═══════════════════════════════════════════════════════════════
-        // 🌠 星轨导引：蓄能与射弹变向
+        // 🌠 循星：蓄能与射弹变向
         // ═══════════════════════════════════════════════════════════════
         // 规则：
         //   - 每 60 帧 +1 发蓄能，上限由 LLLConfig.HomingMaxCharges 控制；死亡不清空。
         //   - 每帧扫描（和原版鸟妖护身符一样，不再每 30 帧才看一次）：只考虑离玩家
-        //     25~75 格、远程/魔法伤害、且 100 格内有视线通畅敌怪的射弹；消耗 1 发蓄能，
+        //     20~100 格、远程/魔法伤害、且 100 格内有视线通畅敌怪的射弹；消耗 1 发蓄能，
         //     先把它对准离它最近的可见敌怪，再由 HomingProjectileTag.PostAI 每帧持续追踪
-        //     最多 300 帧（5 秒）：期间像鸟妖护身符一样不断重选最近目标、慢速补速到 12。
+        //     最多 180 帧（3 秒）：期间不断重选最近目标、慢速补速到 12。
         //   - 只变向「本地玩家自己放出来的」射弹：城镇 NPC / 友好 NPC 的弹幕同样是
         //     friendly = true、owner = 本地玩家（原版就是这么刷的），但绝不能替 NPC 改向。
         //   - 同一发射弹只吃一次蓄能；命中或追踪时间结束后恢复普通弹道。
         //   - 召唤物/哨兵弹幕、鞭子、速度接近 0 的弹幕（持续激光等）一律排除。
 
-        /// <summary>当前储存的星轨蓄能（发）。</summary>
+        /// <summary>当前储存的循星蓄能（发）。</summary>
         public int HomingCharges;
 
         /// <summary>已经被变向过的射弹（whoAmI），避免同一发吃两次。</summary>
@@ -293,7 +296,7 @@ namespace LLL
 
         /// <summary>
         /// 特殊弹幕黑名单：这些要么自带追踪（再变向浪费蓄能），要么是特殊武器弹幕
-        /// （脉冲弓、尖桩发射器、终极棱镜等），不参与星轨导引。
+        /// （脉冲弓、尖桩发射器、终极棱镜等），不参与循星和折镜。
         /// </summary>
         private static readonly HashSet<int> ExcludedProjectiles = new HashSet<int>
         {
@@ -305,8 +308,8 @@ namespace LLL
         };
 
         private const int HomingChargeInterval = 60;    // 每 60 帧 +1 发
-        private const float HomingMinDistance = 25f * 16f;   // 原版鸟妖护身符：距玩家至少 25 格
-        private const float HomingMaxDistance = 75f * 16f;   // 原版鸟妖护身符：距玩家最多 75 格
+        private const float HomingMinDistance = 20f * 16f;   // 选弹窗口：距玩家至少 20 格
+        private const float HomingMaxDistance = 100f * 16f;  // 选弹窗口：距玩家最多 100 格
         private const float HomingEnemyRange = HomingProjectileTag.HomingSearchRange; // 目标搜索半径：100 格
 
         private void UpdateHoming(LLLConfig config)
@@ -332,6 +335,35 @@ namespace LLL
                 TryRedirectProjectile();
         }
 
+        /// <summary>
+        /// 「循星」和「折镜」共用的射弹筛选：只考虑本地玩家自己放出来的远程/魔法射弹。
+        /// 不包含距离窗口、目标搜索或「是否已吃过循星蓄能」等单个效果自己的条件。
+        /// </summary>
+        internal static bool IsPlayerEffectProjectile(Projectile projectile, Player owner)
+        {
+            if (!projectile.active || !projectile.friendly || projectile.hostile) return false;
+            if (projectile.owner != owner.whoAmI) return false;
+            // 原版城镇 NPC 开火时 friendly = true、owner = Main.myPlayer，
+            // 只能靠 npcProj（“由友好城镇 NPC 生成”）这一个标记认出来。
+            if (projectile.npcProj) return false;
+            if (ExcludedProjectiles.Contains(projectile.type)) return false;
+            if (projectile.IsMinionOrSentryRelated) return false;
+            if (ProjectileID.Sets.IsAWhip[projectile.type]) return false;
+
+            // 生成来源兜底：NPC（含模组友好 NPC）放的弹幕、以及属于别的玩家的弹幕一律不参与。
+            // 模组的友好 NPC 未必会设 npcProj，所以这里再按 OnSpawn 记录下来的来源判一次。
+            HomingProjectileTag tag = projectile.GetGlobalProjectile<HomingProjectileTag>();
+            if (tag.SpawnedByNpc) return false;
+            if (tag.OwnerPlayer >= 0 && tag.OwnerPlayer != owner.whoAmI) return false;
+
+            bool rangedOrMagic = projectile.CountsAsClass(DamageClass.Ranged)
+                || projectile.CountsAsClass(DamageClass.Magic)
+                || tag.RangedOrMagic;
+            if (!rangedOrMagic) return false;
+
+            return true;
+        }
+
         private void TryRedirectProjectile()
         {
             // 清掉已经消失的标记，避免 whoAmI 复用后误判。
@@ -345,26 +377,8 @@ namespace LLL
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile projectile = Main.projectile[i];
-                if (!projectile.active || !projectile.friendly || projectile.hostile) continue;
-                if (projectile.owner != Player.whoAmI) continue;
-                // 原版城镇 NPC 开火时 friendly = true、owner = Main.myPlayer，
-                // 只能靠 npcProj（“由友好城镇 NPC 生成”）这一个标记认出来。
-                if (projectile.npcProj) continue;
+                if (!IsPlayerEffectProjectile(projectile, Player)) continue;
                 if (RedirectedProjectiles.Contains(i)) continue;
-                if (ExcludedProjectiles.Contains(projectile.type)) continue;
-                if (projectile.IsMinionOrSentryRelated) continue;
-                if (ProjectileID.Sets.IsAWhip[projectile.type]) continue;
-
-                // 生成来源兜底：NPC（含模组友好 NPC）放的弹幕、以及属于别的玩家的弹幕一律不参与。
-                // 模组的友好 NPC 未必会设 npcProj，所以这里再按 OnSpawn 记录下来的来源判一次。
-                HomingProjectileTag tag = projectile.GetGlobalProjectile<HomingProjectileTag>();
-                if (tag.SpawnedByNpc) continue;
-                if (tag.OwnerPlayer >= 0 && tag.OwnerPlayer != Player.whoAmI) continue;
-
-                bool rangedOrMagic = projectile.CountsAsClass(DamageClass.Ranged)
-                    || projectile.CountsAsClass(DamageClass.Magic)
-                    || tag.RangedOrMagic;
-                if (!rangedOrMagic) continue;
                 if (projectile.velocity.LengthSquared() < 1f) continue;
 
                 float distance = Vector2.Distance(projectile.Center, Player.Center);

@@ -7,8 +7,8 @@ using Terraria.ModLoader;
 namespace LLL.Projectiles
 {
     /// <summary>
-    /// 给射弹打“远程 / 魔法”标签，供「星轨导引」筛选；同时记录这发弹幕的“出身”
-    /// （是哪个玩家放的、是不是 NPC 放的），用来把友好 NPC 的弹幕挡在星轨导引之外。
+    /// 给射弹打“远程 / 魔法”标签，供「循星」和「折镜」筛选；同时记录这发弹幕的“出身”
+    /// （是哪个玩家放的、是不是 NPC 放的），用来把友好 NPC 的弹幕挡在这两个效果之外。
     ///
     /// tModLoader 通常会自动设置 Projectile.DamageType，但少数模组射弹、或由父射弹派生的
     /// 弹幕可能拿不到；这里在生成时按来源物品 / 父射弹再补一份标记，双保险。
@@ -34,19 +34,25 @@ namespace LLL.Projectiles
         public bool SpawnedByNpc;
 
         /// <summary>
-        /// 是否正被「星轨导引」带着走。置位后每帧由 PostAI 重新对准最近的可见敌怪，
-        /// 直到命中、目标丢失、或 HomingTicksLeft 耗尽。
+        /// 是否正被「循星」带着走。置位后每帧由 PostAI 重新对准最近的可见敌怪，
+        /// 直到命中或 HomingTicksLeft 耗尽；暂时看不到目标时保持追踪，下一帧继续找。
         /// </summary>
         public bool HomingActive;
 
         /// <summary>持续追踪剩余帧数。</summary>
         public int HomingTicksLeft;
 
+        /// <summary>
+        /// 刚弹射后短暂暂停循星转向的剩余帧数：让反弹先实际飞离物块，
+        /// 避免下一帧立刻被重新掰回目标；期间 HomingTicksLeft 仍照常减少。
+        /// </summary>
+        public int HomingPauseTicks;
+
         /// <summary>追踪时找目标的最大距离：100 格（与原版鸟妖护身符一致）。</summary>
         public const float HomingSearchRange = 100f * 16f;
 
-        /// <summary>追踪持续时间：300 帧（5 秒，与原版鸟妖护身符被变向后最多再飞 300 帧一致）。</summary>
-        public const int HomingDurationTicks = 300;
+        /// <summary>追踪持续时间：180 帧（3 秒）。</summary>
+        public const int HomingDurationTicks = 180;
 
         /// <summary>追踪时速度低于此值会逐帧加速（与原版鸟妖护身符一致）。</summary>
         public const float HomingChaseSpeed = 12f;
@@ -59,6 +65,7 @@ namespace LLL.Projectiles
             SpawnedByNpc = false;
             HomingActive = false;
             HomingTicksLeft = 0;
+            HomingPauseTicks = 0;
 
             switch (source)
             {
@@ -121,6 +128,12 @@ namespace LLL.Projectiles
                 return;
             }
 
+            if (HomingPauseTicks > 0)
+            {
+                HomingPauseTicks--;
+                return;
+            }
+
             int targetIndex = projectile.FindTargetWithLineOfSight(HomingSearchRange);
             if (targetIndex < 0)
                 return; // 暂时看不到目标：保持追踪状态，下一帧继续找
@@ -149,6 +162,7 @@ namespace LLL.Projectiles
             // 与原版鸟妖护身符一致：命中后结束追踪，穿透弹继续按当前速度飞，不再折返。
             HomingActive = false;
             HomingTicksLeft = 0;
+            HomingPauseTicks = 0;
         }
     }
 }

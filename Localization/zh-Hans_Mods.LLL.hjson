@@ -88,31 +88,46 @@ Configs: {
 		}
 
 		EnableHomingRedirect: {
-			Label: 星轨导引（射弹变向）
+			Label: 循星（射弹变向）
 			Tooltip:
 				'''
-				每秒蓄能 1 发，默认最多存 2 发（上限可调）。
-				消耗 1 发，让一枚离玩家 25~75 格、远程/魔法伤害的射弹，
-				朝离它最近、100 格内有视线的敌怪转向，并在 5 秒内持续追踪。
+				默认启用。每秒蓄能 1 发，默认最多存 2 发（上限可调）。
+				消耗 1 发，让一枚离玩家 20~100 格、远程/魔法伤害的射弹，
+				朝离它最近、100 格内有视线的敌怪转向，并在 3 秒内持续追踪。
 				'''
 		}
 
 		HomingMaxCharges: {
-			Label: 星轨蓄能上限
-			Tooltip: 最多能存几发变向。默认值为 2。
+			Label: 循星蓄能上限
+			Tooltip: 最多能存几发变向，可调范围为 1~10。默认值为 2。
+		}
+
+		EnableFoldMirror: {
+			Label: 折镜（物块弹射）
+			Tooltip:
+				'''
+				默认启用。玩家自己的远程/魔法射弹撞到实心物块时会弹射，
+				每发射弹独立计算弹射次数，速度大小和伤害保持不变。
+				'''
+		}
+
+		FoldMirrorMaxBounces: {
+			Label: 折镜弹射次数
+			Tooltip: 每发射弹最多可弹射几次，可调范围为 1~10。默认值为 1。
 		}
 
 		EnableWhipDebuff: {
-			Label: 鞭痕印记（召唤减益）
+			Label: 契印共鸣（召唤减益）
 			Tooltip:
 				'''
 				召唤物/哨兵攻击被鞭子（或召唤杖右键）标记的目标时，
 				每个目标每 0.75 秒最多附加一次随机减益，持续 3 秒。
+				默认启用。
 				'''
 		}
 
 		WhipDebuffIncludeModded: {
-			Label: 鞭痕印记包含模组减益
+			Label: 契印共鸣包含模组减益
 			Tooltip: 开启后随机库会包含其它模组添加的减益。默认关闭，只收原版。
 		}
 
@@ -162,37 +177,37 @@ Configs: {
 
 		EnableProgression: {
 			Label: 启用阶段限制
-			Tooltip: 开启后，部分加成会随游戏进度逐渐增强；关闭则立即获得全部力量
+			Tooltip: 开启后，部分加成会随游戏进度逐渐增强；关闭则立即获得全部力量。默认启用。
 		}
 
 		Phase1Coefficient: {
 			Label: 开局阶段系数
-			Tooltip: 击败肉山前的加成倍率，范围0.1~1.0
+			Tooltip: 击败肉山前的加成倍率，范围 0.1~1.0，默认值为 0.2。
 		}
 
 		Phase2Coefficient: {
 			Label: 肉山后阶段系数
-			Tooltip: 困难模式下的加成倍率
+			Tooltip: 困难模式下的加成倍率，默认值为 0.5。
 		}
 
 		Phase3Coefficient: {
 			Label: 月总后阶段系数
-			Tooltip: 击败月亮领主后的加成倍率
+			Tooltip: 击败月亮领主后的加成倍率，默认值为 1.0（全效）。
 		}
 
 		UnlockBooleanBonusesAtStart: {
 			Label: 开局即解锁特殊效果
 			Tooltip:
 				'''
-				   开启后，星轨导引、鞭痕印记两个效果开局即生效
-				   关闭则每击败一个不同的 Boss 随机解锁一个效果，击败两个不同 Boss 后全部解锁
-				   
+				开启后，循星、契印共鸣、折镜三个效果开局即生效
+				关闭则每击败一个不同的 Boss 随机解锁一个效果，击败三个不同 Boss 后全部解锁
+				默认关闭。
 				'''
 		}
 
 		EnableMagnetKey: {
 			Label: 启用传送掉落物快捷功能
-			Tooltip: 开启后，按下Z键（可改）将全图掉落物传送到玩家身边
+			Tooltip: 开启后，按下Z键（可改）将全图掉落物传送到玩家身边。默认启用。
 		}
 	}
 
@@ -224,12 +239,12 @@ Configs: {
 
 		CraftingCostMultiplier: {
 			Label: 合成材料消耗 (%)
-			Tooltip: 调整所有配方所需材料的百分比。100%为原版消耗，1%为最低消耗。
+			Tooltip: 调整所有配方所需材料的百分比。100%为原版消耗，1%为最低消耗。默认值为 100%。
 		}
 
 		EnableExecute: {
 			Label: 启用低血量斩杀
-			Tooltip: 开启后，生命值低于设置的百分比的非Boss敌怪会直接被击杀。
+			Tooltip: 开启后，生命值低于设置的百分比的非Boss敌怪会直接被击杀。默认禁用。
 		}
 
 		ExecutePercentage: {
@@ -238,12 +253,13 @@ Configs: {
 				'''
 				设置触发斩杀的生命值门槛。
 				例如：设为15，则生命值低于15%的非Boss敌怪会被斩杀。
+				默认值为 20%。
 				'''
 		}
 
 		EnableBossExecute: {
 			Label: "[c/FF0000:启用Boss斩杀]"
-			Tooltip: 是否对Boss启用低血量斩杀。
+			Tooltip: 是否对Boss启用低血量斩杀。默认禁用。
 		}
 
 		BossExecutePercentage: {
@@ -262,6 +278,7 @@ Configs: {
 				'''
 				设置NPC战利品的掉落倍数。
 				例如：设置为2，战利品翻倍。
+				默认值为 2 倍。
 				[c/FF0000:⚠ 建议与「全部战利品掉落」二选一：同时开启时两者会叠加，掉落数量会爆炸。]
 				'''
 			Label: ▲倍数
@@ -269,47 +286,47 @@ Configs: {
 
 		DisablePlayerImmunity: {
 			Label: 关闭玩家无敌帧
-			Tooltip: 勾选即代表关闭玩家无敌帧
+			Tooltip: 勾选即代表关闭玩家无敌帧。默认关闭。
 		}
 
 		DisableNPCImmunity: {
 			Label: 关闭非玩家无敌帧
-			Tooltip: 勾选即代表关闭非玩家无敌帧
+			Tooltip: 勾选即代表关闭非玩家无敌帧。默认关闭。
 		}
 
 		EnableContainerEquip: {
 			Label: 启用容器饰品生效（总开关）
-			Tooltip: 开启后，容器内的饰品将视为已装备状态；关闭则全部失效。默认开。
+			Tooltip: 开启后，容器内的饰品将视为已装备状态；关闭则全部失效。默认关闭。
 		}
 
 		EnableInventoryEquip: {
 			Label: 启用背包饰品生效
-			Tooltip: 开启后，背包内的饰品视为已装备。默认开。
+			Tooltip: 开启后，背包内的饰品视为已装备。默认关闭。
 		}
 
 		EnableVoidVaultEquip: {
 			Label: 启用虚空保险库饰品生效
-			Tooltip: 开启后，虚空保险库内的饰品视为已装备。默认开。
+			Tooltip: 开启后，虚空保险库内的饰品视为已装备。默认关闭。
 		}
 
 		EnablePiggyBankEquip: {
 			Label: 启用猪猪存钱罐饰品生效
-			Tooltip: 开启后，猪猪存钱罐内的饰品视为已装备。默认开。
+			Tooltip: 开启后，猪猪存钱罐内的饰品视为已装备。默认关闭。
 		}
 
 		EnableSafeEquip: {
 			Label: 启用保险箱饰品生效
-			Tooltip: 开启后，保险箱内的饰品视为已装备。默认开。
+			Tooltip: 开启后，保险箱内的饰品视为已装备。默认关闭。
 		}
 
 		EnableDefenderForgeEquip: {
 			Label: 启用护卫熔炉饰品生效
-			Tooltip: 开启后，护卫熔炉内的饰品视为已装备。默认开。
+			Tooltip: 开启后，护卫熔炉内的饰品视为已装备。默认关闭。
 		}
 
 		EnableUnlockShopConditions: {
 			Label: 解锁NPC商店限制
-			Tooltip: 开启后，NPC商店中所有有条件的物品（如生物群系专属晶塔、丛林限定商品）都将无条件出售。
+			Tooltip: 开启后，NPC商店中所有有条件的物品（如生物群系专属晶塔、丛林限定商品）都将无条件出售。默认禁用。
 		}
 
 		EnableCoolDamageTooltip: {
@@ -324,7 +341,7 @@ Configs: {
 
 		ShowMinionCount: {
 			Label: 显示召唤物数量
-			Tooltip: 在召唤法杖的物品说明与召唤物状态栏描述里，显示「当前数量/栏位上限」，例如 3/15
+			Tooltip: 在召唤法杖的物品说明与召唤物状态栏描述里，显示「当前数量/栏位上限」，例如 3/15。默认启用。
 		}
 
 		EnableRainbowBuffText: {
@@ -371,12 +388,12 @@ Configs: {
 
 		EnableDungeonGift: {
 			Label: 允许创建地牢礼物宝箱
-			Tooltip: 开启后，创建世界时会在地牢入口创建一个上锁金箱，里面包含一些武器。
+			Tooltip: 开启后，创建世界时会在地牢入口创建一个上锁金箱，里面包含一些武器。默认禁用。
 		}
 
 		EnableBuriedChestBoost: {
 			Label: 生成更多宝箱
-			Tooltip: 启用后创建新世界会生成更多宝箱。
+			Tooltip: 启用后创建新世界会生成更多宝箱。默认启用。
 		}
 
 		ShowHaloVisual: {
@@ -386,42 +403,42 @@ Configs: {
 
 		ShowEnemyHealth: {
 			Label: 显示敌怪实时血量
-			Tooltip: 在所有敌怪头顶以数字形式显示 当前生命 / 最大生命，方便测试生命值减半机制。
+			Tooltip: 在所有敌怪头顶以数字形式显示 当前生命 / 最大生命，方便测试生命值减半机制。默认禁用。
 		}
 
 		EnableCrackedBrickChain: {
-			Tooltip: 破坏任意一块破裂地牢砖时，会产生连锁反应，100% 自动破坏相连的所有破裂砖。
+			Tooltip: 破坏任意一块破裂地牢砖时，会产生连锁反应，100% 自动破坏相连的所有破裂砖。默认启用。
 			Label: 破裂地牢砖 100% 连锁破坏
 		}
 
 		ExtraFishingLines: {
-			Tooltip: 设置每次挥动钓鱼竿时，额外抛出的鱼漂数量。设置为 0 则为原版单线钓鱼。最多额外抛出50条鱼线。
+			Tooltip: 设置每次挥动钓鱼竿时，额外抛出的鱼漂数量。设置为 0 则为原版单线钓鱼。最多额外抛出50条鱼线。默认值为 1（额外 1 条，共 2 条）。
 			Label: 额外抛出的鱼线数量
 		}
 
 		EnableQuickItemGrab: {
 			Label: 启用快捷键获取物品
-			Tooltip: 开启后，可以使用快捷键直接获取鼠标悬停物品的最大堆叠数量。
+			Tooltip: 开启后，可以使用快捷键直接获取鼠标悬停物品的最大堆叠数量。默认禁用。
 		}
 
 		RandomizePrisonMaterials: {
 			Label: 随机NPC监狱材料
-			Tooltip: 启用使NPC监狱建造器使用随机的材料建造（花里胡哨）
+			Tooltip: 启用使NPC监狱建造器使用随机的材料建造（花里胡哨）。默认禁用。
 		}
 
 		RestrictMaterialsToPreHardmode: {
 			Label: 限制使用肉后的材料建造
-			Tooltip: 启用会限制随机性，不使用肉后材料
+			Tooltip: 启用会限制随机性，不使用肉后材料。默认启用。
 		}
 
 		ForceChristmas: {
 			Label: 圣诞节
-			Tooltip: 启用后游戏立刻开始圣诞节
+			Tooltip: 启用后游戏立刻开始圣诞节。默认关闭。
 		}
 
 		ForceHalloween: {
 			Label: 万圣节
-			Tooltip: 启用后游戏立刻开始万圣节
+			Tooltip: 启用后游戏立刻开始万圣节。默认关闭。
 		}
 
 		EnableAutoReforge: {
@@ -436,12 +453,12 @@ Configs: {
 
 		AutoReforgeIncludeAccessories: {
 			Label: 包含所有饰品栏
-			Tooltip: 原版 7 个饰品栏 + 其它模组添加的额外饰品栏。
+			Tooltip: 原版 7 个饰品栏 + 其它模组添加的额外饰品栏。默认启用。
 		}
 
 		AutoReforgeIncludeVanity: {
 			Label: 包含所有装饰栏
-			Tooltip: 原版 7 个装饰（社交）栏 + 其它模组添加的额外装饰栏。装饰栏的词条只影响外观数据，不提供战斗加成。
+			Tooltip: 原版 7 个装饰（社交）栏 + 其它模组添加的额外装饰栏。装饰栏的词条只影响外观数据，不提供战斗加成。默认启用。
 		}
 
 		EnableFishingQuestTweak: {
@@ -455,7 +472,7 @@ Configs: {
 
 		QuestFishAnyWater: {
 			Label: 任意水域都能钓到今天任务鱼
-			Tooltip: 不再要求待在对应生物群系/深度：任何水域都可能钓到渔夫今天要的那条鱼。
+			Tooltip: 不再要求待在对应生物群系/深度：任何水域都可能钓到渔夫今天要的那条鱼。默认启用。
 		}
 
 		QuestFishAnyDay: {
@@ -464,6 +481,7 @@ Configs: {
 				'''
 				不再要求今天正好是这条鱼：当前环境本来该有的任务鱼随时可能上钩。
 				两项同时开启时，每竿出任务鱼有 50% 是今天那条、50% 是当前环境里的其它任务鱼。
+				默认启用。
 				'''
 		}
 
@@ -505,12 +523,15 @@ Buffs: {
 		MaxMinions: "[c/7CFC00:增加{0}个召唤栏位]"
 		MaxTurrets: "[c/9400D3:增加{0}个哨兵栏位]"
 		Luck: "[c/DA70D6:提高{0:F1}幸运]"
-		HomingActive: "[c/00FF00:星轨导引 ✓]"
-		WhipActive: "[c/FF00FF:鞭痕印记 ✓]"
+		HomingActive: "[c/00FF00:循星 ✓]"
+		WhipActive: "[c/FF00FF:契印共鸣 ✓]"
+		FoldMirrorActive: "[c/00FFFF:折镜 ✓]"
 		AmmoChance: "[c/FF69B4:远程武器有{0}%概率不消耗弹药]"
-		HomingLocked: "[c/808080:✗ 星轨导引（击败 Boss 后随机解锁）]"
-		WhipLocked: "[c/808080:✗ 鞭痕印记（击败 Boss 后随机解锁）]"
-		HomingCharges: "[c/00FF00:星轨蓄能：{0}/{1}]"
+		HomingLocked: "[c/808080:✗ 循星（击败 Boss 后随机解锁）]"
+		WhipLocked: "[c/808080:✗ 契印共鸣（击败 Boss 后随机解锁）]"
+		FoldMirrorLocked: "[c/808080:✗ 折镜（击败 Boss 后随机解锁）]"
+		HomingCharges: "[c/00FF00:循星蓄能：{0}/{1}]"
+		FoldMirrorBounces: "[c/00FFFF:折镜：每发最多弹射 {0} 次]"
 		BossProgress: "[c/FFD700:Boss 解锁进度：{0}/{1} 个不同 Boss]"
 		MagnetTip: "[c/FF1493:按下 {0} 传送掉落物]"
 		MagnetTipUnbound: "[c/FF1493:磁力拾取：尚未绑定快捷键（设置 → 控制）]"

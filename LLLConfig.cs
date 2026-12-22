@@ -55,26 +55,39 @@ namespace LLL
         [Header("$Mods.LLL.Configs.LLLConfig.Headers.SpecialEffects")]
 
         /// <summary>
-        /// 是否启用「星轨导引」：每秒蓄能，消耗蓄能让远程/魔法射弹变向。默认启用。
+        /// 是否启用「循星」：每秒蓄能，消耗蓄能让远程/魔法射弹变向。默认启用。
         /// </summary>
         [DefaultValue(true)]
         public bool EnableHomingRedirect;
 
         /// <summary>
-        /// 「星轨导引」的蓄能上限（发）。默认 2。
+        /// 「循星」的蓄能上限（发）。范围 1~10，默认 2。
         /// </summary>
-        [Range(1, 5)]
+        [Range(1, 10)]
         [DefaultValue(2)]
         public int HomingMaxCharges;
 
         /// <summary>
-        /// 是否启用「鞭痕印记」：召唤物/哨兵攻击被标记目标时附加随机减益。默认启用。
+        /// 是否启用「折镜」：玩家自己的远程/魔法射弹撞到实心物块时反弹。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableFoldMirror;
+
+        /// <summary>
+        /// 「折镜」每发射弹最多弹射次数。范围 1~10，默认 1。
+        /// </summary>
+        [Range(1, 10)]
+        [DefaultValue(1)]
+        public int FoldMirrorMaxBounces;
+
+        /// <summary>
+        /// 是否启用「契印共鸣」：召唤物/哨兵攻击被标记目标时附加随机减益。默认启用。
         /// </summary>
         [DefaultValue(true)]
         public bool EnableWhipDebuff;
 
         /// <summary>
-        /// 「鞭痕印记」的随机减益库是否包含其它模组添加的减益。默认关闭（只收原版）。
+        /// 「契印共鸣」的随机减益库是否包含其它模组添加的减益。默认关闭（只收原版）。
         /// </summary>
         [DefaultValue(false)]
         public bool WhipDebuffIncludeModded;
@@ -177,8 +190,8 @@ namespace LLL
         public float Phase3Coefficient;
 
         /// <summary>
-        /// 是否在开局时即解锁星轨导引、鞭痕印记这两个效果。
-        /// 关闭则每击败一个不同的 Boss 随机解锁一个，击败两个不同 Boss 后全部解锁。
+        /// 是否在开局时即解锁循星、契印共鸣、折镜这三个效果。
+        /// 关闭则每击败一个不同的 Boss 随机解锁一个，击败三个不同 Boss 后全部解锁。
         /// </summary>
         [DefaultValue(false)]
         public bool UnlockBooleanBonusesAtStart;
