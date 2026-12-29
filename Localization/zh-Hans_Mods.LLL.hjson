@@ -52,7 +52,7 @@ Items: {
 
 Configs: {
 	LLLConfig: {
-		DisplayName: 饰品配置
+		DisplayName: 核心BUFF配置
 
 		Headers: {
 			Offense: 攻击属性
@@ -230,6 +230,7 @@ Configs: {
 			Holiday: 节日开关
 			AutoReforge: 饰品词条同步
 			QuestFish: 任务鱼调整
+			InfoDirection: 信息配饰方位
 		}
 
 		EnableCraftingCostTweak: {
@@ -279,7 +280,7 @@ Configs: {
 				设置NPC战利品的掉落倍数。
 				例如：设置为2，战利品翻倍。
 				默认值为 2 倍。
-				[c/FF0000:⚠ 建议与「全部战利品掉落」二选一：同时开启时两者会叠加，掉落数量会爆炸。]
+				[c/FF0000:⚠ 与「掉落概率倍率」同时调高会叠加：掉落更容易，单次掉的数量也更多。]
 				'''
 			Label: ▲倍数
 		}
@@ -490,20 +491,56 @@ Configs: {
 			Tooltip: 开启后，肉前也能钓到鱼龙、独角兽鱼、诅咒鱼这类肉后专属任务鱼。默认禁用。
 		}
 
-		EnableAllLootDrops: {
-			Label: ◉启用全部战利品掉落
+		LootChanceMultiplier: {
+			Label: 掉落概率倍率 (倍)
 			Tooltip:
 				'''
-				开启后，每次击杀敌怪都会把它掉落表里的每一件物品都掉出来（概率全部改成 100%）。
-				数量区间和触发条件（专家模式、肉后、世界邪恶等）保持原版不变。
-				[c/FF0000:⚠ 建议与「倍数」二选一：同时开启时两者会叠加，掉落数量会爆炸。]
-				需要重载模组才能生效。默认禁用。
+				把敌怪掉落表里每条规则的概率乘以这个倍率：1 = 原版掉率，2 = 原本的 2 倍，10 = 原本的 10 倍。
+				只改变“掉不掉”，数量区间和触发条件（专家模式、肉后、世界邪恶等）保持原版；概率超过 100% 时按 100% 计算。
+				原本必掉的物品仍然必掉，不受影响。
+				[c/FF0000:⚠ 与「倍数」（数量）同时调高会叠加：掉落更容易，单次掉的数量也更多。]
+				需要重载模组才能生效。默认 1 倍（不改变原版掉率）。
 				'''
 		}
 
-		AllLootIncludeBoss: {
-			Label: ◉包含 Boss
-			Tooltip: 开启后 Boss 也会全部掉落；关闭则只影响普通敌怪。需要重载模组。默认禁用。
+		LootChanceIncludeBoss: {
+			Label: 概率倍率作用于 Boss
+			Tooltip:
+				'''
+				开启后，Boss 的掉落规则也会按上面的概率倍率计算；关闭则只影响普通敌怪。
+				关闭时，同时作用于 Boss 的全局掉落规则（例如部分钥匙、魂）保持原版；开启后会一并调整。
+				需要重载模组。默认关闭。
+				'''
+		}
+
+		EnableMetalDetectorDirection: {
+			Label: 金属探测器显示方位
+			Tooltip:
+				'''
+				开启后，在角色周围显示金属探测器当前目标的浮动标签：宝藏名称 + 指向目标的旋转箭头“►”，可选显示距离。
+				名字保持正向，只有箭头随目标方向旋转；目标沿用原版金属探测器的选择，不改变原版信息栏文字和物品机制。
+				纯客户端显示，默认启用。
+				'''
+		}
+
+		ShowMetalDetectorDistance: {
+			Label: 金属探测器显示距离
+			Tooltip: 开启后在浮动标签的名字后显示距离（格）；关闭则只显示名字和箭头。默认启用。
+		}
+
+		EnableLifeformAnalyzerDirection: {
+			Label: 生命体分析机显示方位
+			Tooltip:
+				'''
+				开启后，在角色周围显示生命体分析机当前报告的稀有敌怪/小动物/NPC 的浮动标签：名字 + 指向目标的旋转箭头“►”，可选显示距离。
+				名字保持正向，只有箭头随目标方向旋转；目标沿用原版生命体分析机的选择（范围内稀有度最高者），不改变原版机制。
+				纯客户端显示，默认启用。
+				'''
+		}
+
+		ShowLifeformAnalyzerDistance: {
+			Label: 生命体分析机显示距离
+			Tooltip: 开启后在浮动标签的名字后显示距离（格）；关闭则只显示名字和箭头。默认启用。
 		}
 	}
 }
@@ -553,8 +590,8 @@ Messages: {
 
 Logs: {
 	AutoReforgeSynced: "[饰品词条同步] 以 {0} 为模板，已同步 {1} 件饰品（词条 {2}）。"
-	AllLootProcessedWithBoss: "[全部掉落] 已处理 {0} 种敌怪、{1} 条掉落规则的概率（包含 Boss）。"
-	AllLootProcessedWithoutBoss: "[全部掉落] 已处理 {0} 种敌怪、{1} 条掉落规则的概率（不含 Boss）。"
+	LootChanceProcessedWithBoss: "[掉落概率] 已按 {2} 倍调整 {0} 种敌怪、{1} 处掉落规则的概率（包含 Boss）。"
+	LootChanceProcessedWithoutBoss: "[掉落概率] 已按 {2} 倍调整 {0} 种敌怪、{1} 处掉落规则的概率（不含 Boss）。"
 	BossProgress: "[宇宙增幅] Boss 进度：{0}/{1} 个不同 Boss（本次记录类型 {2}，已解锁效果 [{3}]）"
 	PrefixRegistryLoaded: "[额外战利品] 已读取到 {0} 个修饰语（原版 + 所有模组），随机时会从这件物品的合法修饰语里取。"
 }
@@ -565,4 +602,5 @@ UI: {
 	MinionCount: "[c/FFD700:召唤物：{0}/{1}（剩余 {2} 格）]"
 	MinionCountSentry: "[c/FFD700:哨兵：{0}/{1}（剩余 {2} 格）]"
 	MinionCountBuff: "[c/FFD700:当前 {0}/{1}（剩余 {2} 格）]"
+	InfoIndicatorLabelWithDistance: "{0} {1}格"
 }

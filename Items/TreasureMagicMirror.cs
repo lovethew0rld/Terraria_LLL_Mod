@@ -19,10 +19,10 @@ namespace LLL.Items
     public class TreasureMagicMirror : ModItem
     {
         // ═══════════════════════════════════════════════════════════════
-        // 🎞️ 精灵动画（贴图为 64×64 单帧、竖直排列共 16 帧）
+        // 🎞️ 精灵动画（贴图为 64×64 单帧、竖直排列共 60 帧）
         // ═══════════════════════════════════════════════════════════════
-        private const int AnimationFrameCount = 16;   // 贴图高度 1024 ÷ 单帧高度 64
-        private const int AnimationTicksPerFrame = 8; // 每帧 8 刻（60 刻/秒，约 7.5 帧/秒，一轮约 2.13 秒）
+        private const int AnimationFrameCount = 60;   // 贴图高度 3840 ÷ 单帧高度 64
+        private const int AnimationTicksPerFrame = 2; // 每帧 2 刻（60 刻/秒，约 30 帧/秒，一轮约 2 秒）
 
         public override void SetStaticDefaults()
         {

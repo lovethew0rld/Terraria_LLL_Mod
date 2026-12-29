@@ -78,27 +78,28 @@ namespace LLL
         // 不再提供开关与分类模式配置。
 
         // ─────────────────────────────────────────────────────────────
-        // 全部战利品掉落
-        // 和上面的「倍数」是两套独立机制：倍数负责“多掉几份”，这里负责“把掉落表清空”。
-        // 两者可以同时开，但会叠加（掉的件数 × 倍数），所以界面上加了红色提醒。
+        // 战利品掉落概率倍率
+        // 和上面的「倍数」是两套独立机制：倍数负责“多掉几份”，这里负责“每种掉落规则更容易掉”。
+        // 两者可以同时调高，但会叠加（件数 × 概率倍率），所以界面上加了红色提醒。
         // ─────────────────────────────────────────────────────────────
 
         /// <summary>
-        /// 全部战利品掉落总开关。默认禁用，改动需要重载模组。
-        /// 开启后，每次击杀敌怪都会把它掉落表里的每一件物品都掉出来（概率改为 100%），
-        /// 数量区间、触发条件（专家/肉后/世界邪恶等）保持原样。
-        /// 与「倍数」同时开启会叠加，建议只开一个。
+        /// 敌怪掉落表里每条规则的概率倍率（整数倍）。
+        /// 1 = 原版掉率；2 = 原本的 2 倍；10 = 原本的 10 倍。
+        /// 概率封顶 100%，不影响数量区间、触发条件和物品类型。默认 1 倍。
         /// </summary>
         [ReloadRequired]
-        [DefaultValue(false)]
-        public bool EnableAllLootDrops;
+        [Range(1, 100)]
+        [DefaultValue(1)]
+        public int LootChanceMultiplier;
 
         /// <summary>
-        /// 是否连 Boss 也全部掉落。默认禁用（只影响普通敌怪）。改动需要重载模组。
+        /// 概率倍率是否也作用于 Boss。默认关闭，只影响普通敌怪。
+        /// 关闭时，会同时作用于 Boss 的全局掉落规则（例如部分钥匙、魂）也保持原版。
         /// </summary>
         [ReloadRequired]
         [DefaultValue(false)]
-        public bool AllLootIncludeBoss;
+        public bool LootChanceIncludeBoss;
 
         // ==================== 无敌帧设置 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.ImmunityFrames")]
@@ -161,6 +162,35 @@ namespace LLL
         [ReloadRequired]
         [DefaultValue(false)]
         public bool EnableDefenderForgeEquip;
+
+        // ==================== 信息配饰方位 ====================
+        [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.InfoDirection")]
+
+        /// <summary>
+        /// 是否在角色周围显示金属探测器的浮动方位指示器（目标名称 + 旋转的 ►）。
+        /// 纯客户端显示，默认启用；不会改变原版信息栏或原版选择目标的逻辑。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableMetalDetectorDirection;
+
+        /// <summary>
+        /// 是否在浮动指示器的名称后显示距离（格）。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool ShowMetalDetectorDistance;
+
+        /// <summary>
+        /// 是否在角色周围显示生命体分析机的浮动方位指示器（目标名称 + 旋转的 ►）。
+        /// 纯客户端显示，默认启用；目标沿用原版生命体分析机当前显示的 NPC。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool EnableLifeformAnalyzerDirection;
+
+        /// <summary>
+        /// 是否在生命体分析机浮动指示器的名称后显示距离（格）。默认启用。
+        /// </summary>
+        [DefaultValue(true)]
+        public bool ShowLifeformAnalyzerDistance;
 
         // ==================== NPC 商店解锁条件调整 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.ShopUnlock")]

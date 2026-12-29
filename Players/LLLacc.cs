@@ -73,6 +73,8 @@ namespace LLL.Players
         /// 应用单个物品的效果。
         /// 条件：非空且为饰品（accessory == true）。
         /// 使用 Player.ApplyEquipFunctional 应用装备功能（属性、套装等），
+        /// 再调用 Player.GrantArmorBenefits 应用部分只在这里处理的特殊饰品效果
+        /// （例如骸骨头盔召唤暗影手），与真实装备栏的处理保持一致。
         /// 并隐藏视觉效果（hideVisual: true），避免显示多余配饰。
         /// 同时应用物品前缀（修饰语）效果。
         /// </summary>
@@ -86,6 +88,10 @@ namespace LLL.Players
 
                 // 应用物品前缀（如“险恶”、“幸运”等附加属性）
                 Player.GrantPrefixBenefits(item);
+
+                // 原版对真实装备栏里的物品也会调用这个方法；骸骨头盔的暗影手等
+                // 特殊效果只在这里处理，少了它这类饰品在容器里就不会生效。
+                Player.GrantArmorBenefits(item);
             }
         }
     }

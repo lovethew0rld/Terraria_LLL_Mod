@@ -4,7 +4,7 @@ using Terraria.ModLoader.Config;
 namespace LLL
 {
     /// <summary>
-    /// 客户端配置文件，对应游戏内“饰品配置”界面。
+    /// 客户端配置文件，对应游戏内“核心BUFF配置”界面。
     /// 玩家可独立调整各项属性加成，支持进度阶段限制（由 EnableProgression 控制）。
     /// </summary>
     public class LLLConfig : ModConfig
@@ -201,5 +201,6 @@ namespace LLL
         /// </summary>
         [DefaultValue(true)]
         public bool EnableMagnetKey;
+
     }
 }

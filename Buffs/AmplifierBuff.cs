@@ -1,7 +1,9 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using LLL.Systems;
@@ -26,6 +28,12 @@ namespace LLL.Buffs
     /// </summary>
     public class AmplifierBuff : ModBuff
     {
+        // 🎞️ 图标动画：贴图为 64×64 单帧、竖直排列共 30 帧；绘制时缩到原版 32×32 的图标槽位。
+        private const int IconFrameSize = 64;
+        private const int IconFrameCount = 30;
+        private const int IconTicksPerFrame = 4; // 每帧 4 刻（约 15 帧/秒，一轮约 2 秒）
+        private const int IconDisplaySize = 32;
+
         /// <summary>
         /// Buff图标纹理路径（指向 Assets 目录下的图片）。
         /// </summary>
@@ -38,6 +46,38 @@ namespace LLL.Buffs
         {
             Main.debuff[Type] = false;          // 不是减益效果
             Main.buffNoTimeDisplay[Type] = true; // 不显示剩余时间（永久）
+        }
+
+        /// <summary>
+        /// 手动播放 64×64 的 Buff 图标序列帧，并缩放到原版 32×32 图标槽位。
+        /// 默认绘制路径按整张 64×1920 贴图构造尺寸且固定 1:1 绘制，无法直接显示动画。
+        /// </summary>
+        public override bool PreDraw(SpriteBatch spriteBatch, int buffIndex, ref BuffDrawParams drawParams)
+        {
+            int frame = (int)(Main.GameUpdateCount / (uint)IconTicksPerFrame % (uint)IconFrameCount);
+            Rectangle sourceRectangle = new Rectangle(0, frame * IconFrameSize, IconFrameSize, IconFrameSize);
+
+            spriteBatch.Draw(
+                drawParams.Texture,
+                drawParams.Position + new Vector2(IconDisplaySize * 0.5f),
+                sourceRectangle,
+                drawParams.DrawColor,
+                0f,
+                new Vector2(IconFrameSize * 0.5f),
+                IconDisplaySize / (float)IconFrameSize,
+                SpriteEffects.None,
+                0f);
+
+            // 原版按整张 64×1920 贴图构造了悬停/点击区域，必须改回 32×32，否则鼠标判定会跑偏。
+            drawParams.SourceRectangle = sourceRectangle;
+            drawParams.MouseRectangle = new Rectangle(
+                (int)drawParams.Position.X,
+                (int)drawParams.Position.Y,
+                IconDisplaySize,
+                IconDisplaySize);
+            drawParams.TextPosition = new Vector2(drawParams.Position.X, drawParams.Position.Y + IconDisplaySize);
+
+            return false;
         }
 
         /// <summary>
