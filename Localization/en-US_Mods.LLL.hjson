@@ -1,4 +1,9 @@
 Items: {
+	PrismaticOutlineDye: {
+		DisplayName: Prismatic Outline Dye
+		Tooltip: ""
+	}
+
 	BBItem: {
 		DisplayName: 初始物品袋
 		Tooltip:
@@ -230,7 +235,7 @@ Configs: {
 			Holiday: 节日开关
 			AutoReforge: 饰品词条同步
 			QuestFish: 任务鱼调整
-			InfoDirection: 信息配饰方位
+			InfoDirection: 信息配饰显示扩展
 		}
 
 		EnableCraftingCostTweak: {
@@ -541,6 +546,24 @@ Configs: {
 		ShowLifeformAnalyzerDistance: {
 			Label: 生命体分析机显示距离
 			Tooltip: 开启后在浮动标签的名字后显示距离（格）；关闭则只显示名字和箭头。默认启用。
+		}
+
+		ShowWatchDay: {
+			Label: 怀表显示天数
+			Tooltip:
+				'''
+				开启后，怀表类信息配饰的时间后显示“第N天”，例如 8:00 第1天上午、17:21（第1天）。
+				世界天数始终会被记录，关闭显示不会丢失计数，随时可以重新打开查看。默认关闭。
+				'''
+		}
+
+		Use24HourClock: {
+			Label: 怀表使用 24 小时制
+			Tooltip:
+				'''
+				开启后，怀表类信息配饰使用 24 小时制，例如 17:21。
+				关闭时保留原版 12 小时制（显示为上午/下午）。默认关闭。
+				'''
 		}
 	}
 }

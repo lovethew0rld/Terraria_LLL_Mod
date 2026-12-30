@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
@@ -6,6 +5,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.Localization;
+using LLL.Systems;
 
 namespace LLL.Items
 {
@@ -17,10 +17,10 @@ namespace LLL.Items
     public class PlanteraMagicMirror : ModItem
     {
         // ═══════════════════════════════════════════════════════════════
-        // 🎞️ 精灵动画（贴图为 64×64 单帧、竖直排列共 16 帧）
+        // 🎞️ 精灵动画（贴图为 64×64 单帧、竖直排列共 60 帧）
         // ═══════════════════════════════════════════════════════════════
-        private const int AnimationFrameCount = 16;   // 贴图高度 1024 ÷ 单帧高度 64
-        private const int AnimationTicksPerFrame = 8; // 每帧 8 刻（60 刻/秒，约 7.5 帧/秒，一轮约 2.13 秒）
+        private const int AnimationFrameCount = 60;   // 贴图高度 3840 ÷ 单帧高度 64
+        private const int AnimationTicksPerFrame = 2; // 每帧 2 刻（60 刻/秒，约 30 帧/秒，一轮约 2 秒）
 
         public override void SetStaticDefaults()
         {
@@ -47,7 +47,6 @@ namespace LLL.Items
             Item.useTime = 30;          // 使用时间0.5秒（30帧）
             Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.HoldUp;
-            Item.UseSound = SoundID.Item6; // 魔法镜音效
             Item.rare = ItemRarityID.Lime; // 青柠色（世纪之花级别）
             Item.value = Item.sellPrice(0, 5, 0, 0);
         }
@@ -85,7 +84,7 @@ namespace LLL.Items
                 Item.SetDefaults(ModContent.ItemType<TreasureMagicMirror>());
                 Item.Prefix(currentPrefix);
                 Item.favorited = isFavorited;
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Grab);
+                CrystalTeleportSound.PlaySwitch(player.Center);
                 return false;
             }
             return true;
@@ -100,6 +99,7 @@ namespace LLL.Items
             Item.SetDefaults(ModContent.ItemType<TreasureMagicMirror>());
             Item.Prefix(currentPrefix);
             Item.favorited = isFavorited;
+            CrystalTeleportSound.PlaySwitch(player.Center);
         }
 
         public override bool ConsumeItem(Player player) => false;
@@ -145,48 +145,13 @@ namespace LLL.Items
                 targetPosition.X += 16f; // 调整到花苞中心
                 targetPosition.Y -= 16f;
 
-                // 🌸 特效生成（起飞前和落地后各一次）
-                // 定义一个复用方法，避免重复代码
-                Action<Vector2> spawnPlanteraDust = (pos) =>
-                {
-                    // 📐 粒子数量：35个（因为消失快，所以多一些）
-                    //    可调范围 15~60，越多越华丽但性能消耗也大。
-                    for (int i = 0; i < 35; i++)
-                    {
-                        int d = Dust.NewDust(pos, player.width, player.height,
-                            DustID.Plantera_Pink, 0f, 0f, 0, default(Color), 2f);
-                        Dust dust = Main.dust[d];
-
-                        // 🔍 关键参数调优：
-                        // 📐 noGravity = true → 粒子不坠落，呈云雾飘散状。
-                        //    设为 false 则会受重力下落，形成“花瓣雨”效果。
-                        dust.noGravity = true;
-
-                        // 📐 fadeIn = 1.4f → 粒子快速缩小消失。
-                        //    当 fadeIn > 1 时，粒子会迅速淡出（生命周期缩短）。
-                        //    值越大消失越快。范围 0.5~3.0。
-                        //    1.0 为正常消退；1.4 让粒子在约0.5秒内消失。
-                        dust.fadeIn = 1.4f;
-
-                        // 📐 alpha = 50 → 初始透明度（0~255），50为半透明，产生朦胧感。
-                        dust.alpha = 50;
-
-                        // 📐 初始速度：随机圆形方向，速度幅度 3f。
-                        //    范围 1~6，越大炸开范围越广。
-                        dust.velocity = Main.rand.NextVector2Circular(3f, 3f);
-                        dust.velocity.Y -= 0.3f; // 轻微向上飘，增加灵动感
-                    }
-                };
-
-                // 起飞特效
-                spawnPlanteraDust(player.position);
-
-                // 传送
                 player.Teleport(targetPosition, 1);
                 player.velocity = Vector2.Zero;
 
-                // 落地特效
-                spawnPlanteraDust(player.position);
+                CrystalTeleportSound.PlayTeleport(player.Center);
+
+                // 🌸 落地特效：空气旋转卷吸（仅本地玩家可见）
+                TeleportHeatHazeSystem.Begin(player, TeleportHazeStyle.Vortex);
             }
             else
             {

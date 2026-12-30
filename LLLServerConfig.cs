@@ -163,7 +163,7 @@ namespace LLL
         [DefaultValue(false)]
         public bool EnableDefenderForgeEquip;
 
-        // ==================== 信息配饰方位 ====================
+        // ==================== 信息配饰显示扩展 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.InfoDirection")]
 
         /// <summary>
@@ -191,6 +191,19 @@ namespace LLL
         /// </summary>
         [DefaultValue(true)]
         public bool ShowLifeformAnalyzerDistance;
+
+        /// <summary>
+        /// 是否在怀表类信息配饰的时间后显示“第N天”。默认关闭。
+        /// 天数始终随世界记录，关闭显示不会丢失进度。
+        /// </summary>
+        [DefaultValue(false)]
+        public bool ShowWatchDay;
+
+        /// <summary>
+        /// 是否将怀表类信息配饰的时间显示切换为 24 小时制。默认关闭（保持原版 12 小时制）。
+        /// </summary>
+        [DefaultValue(false)]
+        public bool Use24HourClock;
 
         // ==================== NPC 商店解锁条件调整 ====================
         [Header("$Mods.LLL.Configs.LLLServerConfig.Headers.ShopUnlock")]

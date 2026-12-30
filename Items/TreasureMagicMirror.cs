@@ -7,6 +7,7 @@ using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Terraria.Localization;
 using Terraria.Map;
+using LLL.Systems;
 
 namespace LLL.Items
 {
@@ -42,7 +43,6 @@ namespace LLL.Items
             Item.useTime = 30;
             Item.useAnimation = 30;
             Item.useStyle = ItemUseStyleID.HoldUp;
-            Item.UseSound = SoundID.Item6;
             Item.rare = ItemRarityID.Orange;
             Item.value = Item.sellPrice(0, 5, 0, 0);
         }
@@ -81,7 +81,7 @@ namespace LLL.Items
                 }
 
                 SwitchToPlantera();
-                Terraria.Audio.SoundEngine.PlaySound(SoundID.Grab);
+                CrystalTeleportSound.PlaySwitch(player.Center);
                 return false;
             }
             return true;
@@ -96,6 +96,7 @@ namespace LLL.Items
             }
 
             SwitchToPlantera();
+            CrystalTeleportSound.PlaySwitch(player.Center);
         }
 
         /// <summary>
@@ -216,30 +217,13 @@ namespace LLL.Items
             {
                 Vector2 targetPosition = Main.rand.Next(chestPositions);
 
-                // ✨ 传送特效（起飞和落地各20个粒子）
-                //    粒子类型：金币 + 魔法镜碎片
-                //    DustID.GoldCoin → 金色闪光
-                //    DustID.MagicMirror → 蓝紫色魔法粒子
-                //    📐 数量 20 可调（10~40），影响华丽程度。
-                for (int i = 0; i < 20; i++)
-                {
-                    Dust.NewDust(player.position, player.width, player.height,
-                        DustID.GoldCoin, 0f, 0f, 150, default(Color), 1.5f);
-                    Dust.NewDust(player.position, player.width, player.height,
-                        DustID.MagicMirror, 0f, 0f, 150, default(Color), 1.2f);
-                }
-
                 player.Teleport(targetPosition, 1);
                 player.velocity = Vector2.Zero;
 
-                // 落地特效
-                for (int i = 0; i < 20; i++)
-                {
-                    Dust.NewDust(player.position, player.width, player.height,
-                        DustID.GoldCoin, 0f, 0f, 150, default(Color), 1.5f);
-                    Dust.NewDust(player.position, player.width, player.height,
-                        DustID.MagicMirror, 0f, 0f, 150, default(Color), 1.2f);
-                }
+                CrystalTeleportSound.PlayTeleport(player.Center);
+
+                // ✨ 落地特效：局部热浪扭曲（仅本地玩家可见）
+                TeleportHeatHazeSystem.Begin(player, TeleportHazeStyle.HeatShimmer);
             }
             else
             {
